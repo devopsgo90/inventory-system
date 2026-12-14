@@ -1,0 +1,168 @@
+"""Input/output models for the stock engine (Phase 4).
+
+Quantities serialise as fixed-point strings (§6.1); inputs accept str/Decimal.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+
+from app.schemas.auth_users_roles import _StrictIn
+
+
+def _q(v: Decimal | float | None) -> str | None:
+    return None if v is None else format(Decimal(str(v)), "f")
+
+
+class _Ser(BaseModel):
+    """Serialise every Decimal field to its fixed-point string form."""
+
+    @field_serializer("*", when_used="json", check_fields=False)
+    def _ser_dec(self, v: object) -> object:
+        if isinstance(v, Decimal):
+            return _q(v)  # type: ignore[arg-type]
+        return v
+
+
+class LineIn(_StrictIn):
+    item_id: int
+    quantity: Decimal = Field(gt=0, le=Decimal("999999999"))
+    notes: str | None = Field(default=None, max_length=255)
+
+
+class TransactionPost(_StrictIn):
+    warehouse_id: int
+    transaction_date: date
+    reference_no: str | None = Field(default=None, max_length=64)
+    counterparty: str | None = Field(default=None, max_length=150)
+    notes: str | None = Field(default=None, max_length=2000)
+    lines: list[LineIn] = Field(min_length=1, max_length=200)
+
+    @model_validator(mode="after")
+    def _no_duplicate_items(self) -> TransactionPost:
+        ids = [ln.item_id for ln in self.lines]  # FR-TRX-05
+        if len(ids) != len(set(ids)):
+            raise ValueError("An item may appear only once per transaction")
+        return self
+
+
+class VoidRequest(_StrictIn):
+    reason: str = Field(min_length=3, max_length=2000)  # FR-TRX-08
+
+
+class LineOut(_Ser):
+    model_config = ConfigDict(from_attributes=True)
+
+    line_no: int
+    item_id: int
+    sku: str
+    item_name: str
+    unit: str
+    quantity: Decimal
+    balance_after: Decimal
+    notes: str | None
+
+
+class TransactionOut(_Ser):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    transaction_no: str
+    type: str
+    status: str
+    warehouse_id: int
+    warehouse_name: str
+    transaction_date: date
+    reference_no: str | None
+    counterparty: str | None
+    notes: str | None
+    idempotency_key: str | None = None
+    created_by: int
+    created_at: datetime
+    voided_by: int | None = None
+    voided_at: datetime | None = None
+    void_reason: str | None = None
+    lines: list[LineOut] = []
+
+
+class TransactionList(BaseModel):
+    items: list[TransactionOut]
+    page: int
+    page_size: int
+    total: int
+
+
+class StockRow(_Ser):
+    model_config = ConfigDict(from_attributes=True)
+
+    item_id: int
+    sku: str
+    item_name: str
+    unit: str
+    warehouse_id: int
+    warehouse_name: str
+    quantity: Decimal
+    min_stock: Decimal
+
+
+class StockList(BaseModel):
+    items: list[StockRow]
+    page: int
+    page_size: int
+    total: int
+
+
+class AvailabilityOut(_Ser):
+    item_id: int
+    warehouse_id: int
+    quantity: Decimal
+    unit: str
+
+
+class LowStockRow(_Ser):
+    item_id: int
+    sku: str
+    item_name: str
+    unit: str
+    category_name: str
+    min_stock: Decimal
+    total_stock: Decimal
+    shortage: Decimal
+
+
+class LowStockList(BaseModel):
+    items: list[LowStockRow]
+    page: int
+    page_size: int
+    total: int
+
+
+class LowStockCount(BaseModel):
+    low: int
+    out_of_stock: int
+
+
+class StockCardRow(_Ser):
+    transaction_id: int
+    transaction_no: str
+    type: str
+    status: str
+    effective_date: date
+    quantity: Decimal
+    balance: Decimal
+    warehouse_id: int
+    warehouse_name: str
+    reference_no: str | None
+    counterparty: str | None
+    voided_at: datetime | None
+    notes: str | None
+
+
+class StockCardOut(_Ser):
+    item_id: int
+    sku: str
+    balance: Decimal
+    movements: list[StockCardRow]

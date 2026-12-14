@@ -24,8 +24,18 @@ def test_first_seed_creates_catalog(session: Session, monkeypatch) -> None:
         StockTransactionLine,
     )
 
-    for model in (StockTransactionLine, StockTransaction, StockLevel, Item,
-                  User, Warehouse, Category, RolePermission, Permission, Role):
+    for model in (
+        StockTransactionLine,
+        StockTransaction,
+        StockLevel,
+        Item,
+        User,
+        Warehouse,
+        Category,
+        RolePermission,
+        Permission,
+        Role,
+    ):
         session.query(model).delete()
     session.flush()
     counts = seed_reference_data(session)

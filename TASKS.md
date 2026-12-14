@@ -94,20 +94,20 @@ Milestones
 
 ## Phase 4 — Stock engine API
 
-- [ ] T-401 (S) Transaction number generator with locked daily counter (FR-TRX-02)
-- [ ] T-402 (L) `StockService.post()`: validation, row creation, ordered locking, balance update, `balance_after`, single DB transaction (FR-TRX-01, 03, 05, 06, 07)
-- [ ] T-403 (S) POST /transactions/stock-in
-- [ ] T-404 (M) POST /transactions/stock-out with insufficient-stock error listing all short lines (FR-TRX-04)
-- [ ] T-405 (S) Idempotency-Key handling (FR-TRX-09)
-- [ ] T-406 (M) POST /transactions/{id}/void with reversal and negative-stock guard (FR-TRX-08)
-- [ ] T-407 (M) GET /transactions (filters, search) and GET /transactions/{id} (FR-HIST-01, 02)
-- [ ] T-408 (M) GET /items/{id}/stock-card with running balance and void rows (FR-HIST-03)
-- [ ] T-409 (S) GET /stock, GET /stock/availability, warehouse stock view (FR-WH-04, FR-TRX-10)
-- [ ] T-410 (S) GET /stock/low and /stock/low/count (FR-ALERT-01..04)
-- [ ] T-411 (S) Audit hooks for post and void
-- [ ] T-412 (M) Concurrency tests: no oversell, no deadlock, idempotent retry (NFR-04)
-- [ ] T-413 (M) Integrity test: randomised in/out/void sequence, balances equal ledger sum (NFR-03)
-- [ ] T-414 (S) Reconciliation query exposed in readiness details for admins
+- [x] T-401 (S) Transaction number generator with locked daily counter (FR-TRX-02)
+- [x] T-402 (L) `StockService.post()`: validation, row creation, ordered locking, balance update, `balance_after`, single DB transaction (FR-TRX-01, 03, 05, 06, 07)
+- [x] T-403 (S) POST /transactions/stock-in
+- [x] T-404 (M) POST /transactions/stock-out with insufficient-stock error listing all short lines (FR-TRX-04)
+- [x] T-405 (S) Idempotency-Key handling (FR-TRX-09)
+- [x] T-406 (M) POST /transactions/{id}/void with reversal and negative-stock guard (FR-TRX-08)
+- [x] T-407 (M) GET /transactions (filters, search) and GET /transactions/{id} (FR-HIST-01, 02)
+- [x] T-408 (M) GET /items/{id}/stock-card with running balance and void rows (FR-HIST-03)
+- [x] T-409 (S) GET /stock, GET /stock/availability, warehouse stock view (FR-WH-04, FR-TRX-10)
+- [x] T-410 (S) GET /stock/low and /stock/low/count (FR-ALERT-01..04)
+- [x] T-411 (S) Audit hooks for post and void
+- [x] T-412 (M) Concurrency tests: no oversell, no deadlock, idempotent retry (NFR-04)
+- [x] T-413 (M) Integrity test: randomised in/out/void sequence, balances equal ledger sum (NFR-03)
+- [x] T-414 (S) Reconciliation query exposed in readiness details for admins
 
 ## Phase 5 — Dashboard and export API
 

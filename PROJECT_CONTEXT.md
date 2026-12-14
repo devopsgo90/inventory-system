@@ -83,15 +83,17 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phases 0-3 complete. Phase 3 (master data API) shipped: categories,
-  warehouses and items CRUD with uniqueness conflicts, FR delete rules
-  (category in-use, warehouse with transactions/stock, item with
-  transactions), SKU lock after first transaction, inactive-category
-  guard, item list with total_stock/low_stock/trigram search/sort
-  allow-list/paging, detail with stock per warehouse + last 10 movements,
-  field-level audit diffs. Quantities serialised as 3-dp strings per §6.1.
-- Gate: lint, typecheck, 81/81 tests, health; live 401 default-deny
-  verified on :8080.
-- Next: Phase 4 (stock engine API: stock in/out with idempotency, void,
+- Phases 0-4 complete. Phase 4 (stock engine) shipped: §4.5 atomic posting
+  flow (validation, idempotency replay, ensure+ordered FOR UPDATE locks,
+  all-short-lines 409, per-day locked counter IN/OUT-YYYYMMDD-NNNN,
+  balance_after per line), void with negative-stock guard and §5.3 card
+  projection (original row + reversing row at voided_at), transactions
+  list/detail with all §6.2 filters, /stock + availability + low +
+  low/count, post/void audit, admin-only reconciliation_drift in
+  /health/ready (T-414).
+- Verified by tests: 99/99 incl. threaded no-oversell (2/6 concurrent
+  outs win exactly), concurrent idempotent key -> one transaction,
+  randomised 120-op ledger reconciliation zero drift.
+- Next: Phase 5 (dashboard & Excel export API).
   balance consistency, /stock endpoints).
   rate limiting per T-201+ in TASKS.md).

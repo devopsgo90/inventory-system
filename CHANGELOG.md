@@ -5,6 +5,25 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-15 — Phase 4: stock engine API
+- Atomic posting per §4.5: payload validation, Idempotency-Key replay
+  (single transaction per key under races), stock-row ensure + ordered
+  FOR UPDATE locks (deadlock-free), insufficient-stock 409 listing EVERY
+  short line with available quantity, per-type per-day locked counter
+  (IN/OUT-YYYYMMDD-NNNN), balance_after per line, audit in-transaction.
+- Void: mandatory reason, posted-only, reverses stock with negative
+  guard, card projects original + reversing row dated voided_at (§5.3).
+- Endpoints: POST /transactions/stock-in|stock-out (+Idempotency-Key),
+  POST /transactions/{id}/void, GET /transactions (type/status/warehouse/
+  item/date/search filters), GET /transactions/{id},
+  GET /items/{id}/stock-card, GET /stock, /stock/availability,
+  /stock/low, /stock/low/count.
+- T-414: admins with a valid bearer see reconciliation_drift in
+  /health/ready; anonymous callers never do.
+- Tests: threaded no-oversell and single-winner idempotency, randomised
+  120-operation ledger reconciliation (zero drift), full RBAC checks.
+  99/99 green incl. lint + mypy.
+
 ### 2026-12-15 — Phase 3: master data API
 - Categories & warehouses: paginated/filtered lists, create/detail/patch/
   delete with unique code+name conflicts, FR in-use delete protections.
