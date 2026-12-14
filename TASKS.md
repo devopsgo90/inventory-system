@@ -70,18 +70,18 @@ Milestones
 
 ## Phase 2 — Auth and access control
 
-- [ ] T-201 (S) Password service: Argon2id hash and verify, password policy
-- [ ] T-202 (S) Token service: access JWT create and verify; refresh token generate and hash
-- [ ] T-203 (M) POST /auth/login with lockout, uniform errors, timing equalisation (FR-AUTH-01, FR-AUTH-05)
-- [ ] T-204 (M) POST /auth/refresh with rotation and reuse detection; Origin check (FR-AUTH-03)
-- [ ] T-205 (S) POST /auth/logout; GET /auth/me (FR-AUTH-02)
-- [ ] T-206 (S) POST /auth/change-password; enforce `must_change_password` gate (FR-AUTH-04, FR-AUTH-08)
-- [ ] T-207 (M) `current_user` and `require_permission` dependencies; deny by default
-- [ ] T-208 (S) Test: every non-public route declares a permission
-- [ ] T-209 (M) Users API: list, create, detail, patch, reset password; self and last-admin protections (FR-USER-01..04, FR-AUTH-07)
-- [ ] T-210 (M) Roles API: permission catalogue, role CRUD, system role protection (FR-ROLE-02..04)
-- [ ] T-211 (M) Audit service and hooks for auth, user, and role events (FR-AUD-01)
-- [ ] T-212 (M) Integration tests for the whole auth and RBAC surface, including 401/403 matrix per role
+- [x] T-201 (S) Password service: Argon2id hash and verify, password policy
+- [x] T-202 (S) Token service: access JWT create and verify; refresh token generate and hash
+- [x] T-203 (M) POST /auth/login with lockout, uniform errors, timing equalisation (FR-AUTH-01, FR-AUTH-05)
+- [x] T-204 (M) POST /auth/refresh with rotation and reuse detection; Origin check (FR-AUTH-03)
+- [x] T-205 (S) POST /auth/logout; GET /auth/me (FR-AUTH-02)
+- [x] T-206 (S) POST /auth/change-password; enforce `must_change_password` gate (FR-AUTH-04, FR-AUTH-08)
+- [x] T-207 (M) `current_user` and `require_permission` dependencies; deny by default
+- [x] T-208 (S) Test: every non-public route declares a permission
+- [x] T-209 (M) Users API: list, create, detail, patch, reset password; self and last-admin protections (FR-USER-01..04, FR-AUTH-07)
+- [x] T-210 (M) Roles API: permission catalogue, role CRUD, system role protection (FR-ROLE-02..04)
+- [x] T-211 (M) Audit service and hooks for auth, user, and role events (FR-AUD-01)
+- [x] T-212 (M) Integration tests for the whole auth and RBAC surface, including 401/403 matrix per role
 
 ## Phase 3 — Master data API
 

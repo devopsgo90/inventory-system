@@ -5,6 +5,27 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-15 — Phase 2: auth and access control
+- POST /auth/login (Argon2id, uniform errors + timing equalisation,
+  5-failure/15-minute lockout, success/failure audit), /auth/refresh
+  (rotating HttpOnly SameSite=Strict cookie on /api/v1/auth path, SHA-256
+  storage, family reuse-detection, Origin check), /auth/logout,
+  /auth/me, /auth/change-password (policy checks, revokes other sessions,
+  must_change_password gate on every business route).
+- Access JWT HS256 15 min carrying user id + session id; iat-based session
+  kill after password change; permissions always read from DB per request.
+- Users API (list/search/sort allow-list/paging, create, detail, patch,
+  reset-password) with self-deactivation, self-demotion and
+  last-active-admin protections; admin-set passwords force change.
+- Roles API: permission catalogue, custom-role CRUD, Admin role
+  immutable, system roles undeletable, in-use roles conflict.
+- Deny-by-default enforcement: every non-public route must declare a
+  permission; unit test walks the router tree to prove it (T-208), plus
+  401/403 matrix integration tests. Gate green: 71/71 tests, lint, mypy.
+- Fixes: client host sanitisation for INET columns (test clients broke
+  inserts); security state (lock counters, family revocation) now
+  committed before error responses so request rollback cannot undo it.
+
 ### 2026-12-15 — Phase 1: database and backend core
 - Restricted application DB role `inventory_app` created by migration
   0006 per REQUIREMENTS 5.3: no DELETE on audit_logs/stock_transactions/

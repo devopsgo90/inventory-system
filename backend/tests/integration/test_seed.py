@@ -7,13 +7,21 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.permissions import DEFAULT_ROLES, PERMISSIONS
-from app.models.user import Permission, Role, User
+from app.models.user import Permission, Role, RolePermission, User
 from app.seed import seed_reference_data
 
 pytestmark = pytest.mark.integration
 
 
 def test_first_seed_creates_catalog(session: Session, monkeypatch) -> None:
+    # Isolate from committed data other tests may have seeded: purge the
+    # catalog inside this transaction (rolled back at teardown), so these
+    # "first run" counts hold regardless of test order.
+    session.query(User).delete()
+    session.query(RolePermission).delete()
+    session.query(Permission).delete()
+    session.query(Role).delete()
+    session.flush()
     counts = seed_reference_data(session)
     assert counts["permissions_created"] == len(PERMISSIONS)
     assert counts["roles_created"] == len(DEFAULT_ROLES)

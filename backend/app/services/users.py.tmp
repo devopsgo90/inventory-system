@@ -1,0 +1,15 @@
+"""User management business logic (T-209)."""
+
+from __future__ import annotations
+
+from fastapi import Request
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.errors import BadRequest, Conflict, NotFound
+from app.core.passwords import check_password_policy, hash_password
+from app.models.user import RefreshToken, Role, User
+from app.schemas.auth_users_roles import UserCreate, UserPatch
+from app.services import audit
+from services_helpers import utcnow_placeholder  # noqa  (removed below)

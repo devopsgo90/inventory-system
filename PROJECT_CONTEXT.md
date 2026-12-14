@@ -83,22 +83,16 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phase 0 and Phase 1 complete: foundation plus DB/backend core.
-- T-108 done: restricted application role `inventory_app` (created by
-  migration 0006 with grants per 5.3, default privileges for future tables,
-  no DELETE on history tables, void-column-only UPDATE on
-  stock_transactions). Compose now gives owner credentials exclusively to
-  the one-shot migrate container; the API connects as `inventory_app`
-  (verified via pg_stat_activity and 9 dedicated grant tests).
-- Tooling: `make migrate`/`make revision` run through the migrate service;
-  dev backend/migrate containers run as the host uid (1000) so mounted
-  caches are writable. Full gate green: make lint, typecheck, test
-  (45/45), health.
-- Dev quirk (WSL + Docker Desktop): the engine silently drops published
-  ports for containers attached only to an internal network (backend_net);
-  the db has no host port in dev — use `make db-shell` / `make test`.
-- Note: T-012 clean-clone check passed (2026-12-15) against production compose file
-  with an isolated project name; discovered and then fixed the weak
-  JWT_SECRET in local .env (validation only runs in production mode).
-- Next: Phase 2 (auth: login/refresh/logout, JWT, token rotation,
+- Phase 0, 1 and 2 complete. Phase 2 (auth & access control) shipped:
+  login/refresh/logout/me/change-password, JWT + rotating refresh cookie
+  with family reuse-detection, lockout (5/15min), timing-equalised login,
+  Origin CSRF backstop, deny-by-default permission deps with route-table
+  audit test, users & roles APIs with self/last-admin/system protections,
+  audit hooks, full RBAC matrix tests. Gate: lint, typecheck, 71/71 tests,
+  health; live stack smoke passed (must-change gate enforced).
+- Notable fix during tests: security state written before an error
+  response (lock counters, family revocation) must be committed
+  explicitly — the request-session rollback on raise would otherwise
+  discard it.
+- Next: Phase 3 (master data API: categories/warehouses/items CRUD).
   rate limiting per T-201+ in TASKS.md).
