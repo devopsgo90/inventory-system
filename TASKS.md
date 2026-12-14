@@ -49,7 +49,7 @@ Milestones
 - [x] T-009 (S) `docker-compose.override.yml` for development with hot reload
 - [x] T-010 (S) Backend tooling: ruff, mypy, pytest configuration, test database fixture
 - [x] T-011 (S) Makefile (or task script): up, down, logs, test, lint, migrate, seed
-- [ ] T-012 (S) Verify: clean clone + `.env` + `docker compose up -d` serves the placeholder page and health endpoint
+- [x] T-012 (S) Verify: clean clone + `.env` + `docker compose up -d` serves the placeholder page and health endpoint
 
 ## Phase 1 — Database and backend core
 

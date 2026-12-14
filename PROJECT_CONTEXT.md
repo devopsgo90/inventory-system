@@ -97,5 +97,8 @@ import, host port.
 - Dev quirk (WSL + Docker Desktop): the engine silently drops published
   ports for containers attached only to an internal network (backend_net);
   the db has no host port in dev — use `make db-shell` / `make test`.
+- Note: T-012 clean-clone check passed (2026-12-15) against production compose file
+  with an isolated project name; discovered and then fixed the weak
+  JWT_SECRET in local .env (validation only runs in production mode).
 - Next: Phase 2 (auth: login/refresh/logout, JWT, token rotation,
   rate limiting per T-201+ in TASKS.md).

@@ -10,7 +10,8 @@ authentication. Runs entirely on your machine via Docker Compose.
 
 ## Quick start
 ```
-cp .env.example .env      # then edit: set POSTGRES_PASSWORD, JWT_SECRET, BOOTSTRAP_ADMIN_PASSWORD
+cp .env.example .env      # then edit: set POSTGRES_PASSWORD, APP_DB_PASSWORD,
+                          # JWT_SECRET, BOOTSTRAP_ADMIN_PASSWORD
 make up                   # build images, migrate, seed, start
 make health               # verify the API is up
 ```
