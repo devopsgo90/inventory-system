@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f5f6f8;
+  color: #1f2329;
+}
+
+.placeholder {
+  max-width: 640px;
+  margin: 18vh auto 0;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e0e3e8;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.placeholder .hint {
+  color: #6b7280;
+  font-size: 14px;
+}
