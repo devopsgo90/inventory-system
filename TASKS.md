@@ -85,12 +85,12 @@ Milestones
 
 ## Phase 3 — Master data API
 
-- [ ] T-301 (M) Categories API with in-use delete protection (FR-CAT-01..03)
-- [ ] T-302 (M) Warehouses API with in-use delete protection (FR-WH-01..03)
-- [ ] T-303 (M) Items API: create, detail, patch, delete rules, SKU lock after first transaction (FR-ITEM-01, 04, 05, 06)
-- [ ] T-304 (M) Items list: pagination, sort, trigram search, filters, total stock column, low-stock filter (FR-ITEM-02)
-- [ ] T-305 (S) Audit hooks for master data changes with field-level diff
-- [ ] T-306 (M) Integration tests for master data, including uniqueness and conflict cases
+- [x] T-301 (M) Categories API with in-use delete protection (FR-CAT-01..03)
+- [x] T-302 (M) Warehouses API with in-use delete protection (FR-WH-01..03)
+- [x] T-303 (M) Items API: create, detail, patch, delete rules, SKU lock after first transaction (FR-ITEM-01, 04, 05, 06)
+- [x] T-304 (M) Items list: pagination, sort, trigram search, filters, total stock column, low-stock filter (FR-ITEM-02)
+- [x] T-305 (S) Audit hooks for master data changes with field-level diff
+- [x] T-306 (M) Integration tests for master data, including uniqueness and conflict cases
 
 ## Phase 4 — Stock engine API
 

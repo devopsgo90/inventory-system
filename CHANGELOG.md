@@ -5,6 +5,18 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-15 — Phase 3: master data API
+- Categories & warehouses: paginated/filtered lists, create/detail/patch/
+  delete with unique code+name conflicts, FR in-use delete protections.
+- Items: SKU/barcode uniqueness, inactive-category rejection, SKU lock
+  once transactions exist (FR-ITEM-06), delete only without transactions;
+  list with total_stock (aggregated), low_stock flag, trigram search over
+  sku/name/barcode, sort allow-list incl. total_stock; detail returns
+  stock per warehouse and the ten most recent movements.
+- Field-level audit diffs for every master-data change (T-305).
+- Quantities serialised as fixed-point strings (Numeric(14,3)) per §6.1.
+- Gate: 81/81 tests (12 new master-data cases), lint, mypy, live 401.
+
 ### 2026-12-15 — Phase 2: auth and access control
 - POST /auth/login (Argon2id, uniform errors + timing equalisation,
   5-failure/15-minute lockout, success/failure audit), /auth/refresh

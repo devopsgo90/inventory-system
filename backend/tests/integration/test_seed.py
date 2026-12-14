@@ -15,12 +15,18 @@ pytestmark = pytest.mark.integration
 
 def test_first_seed_creates_catalog(session: Session, monkeypatch) -> None:
     # Isolate from committed data other tests may have seeded: purge the
-    # catalog inside this transaction (rolled back at teardown), so these
-    # "first run" counts hold regardless of test order.
-    session.query(User).delete()
-    session.query(RolePermission).delete()
-    session.query(Permission).delete()
-    session.query(Role).delete()
+    # catalog (and any rows referencing it) inside this transaction,
+    # rolled back at teardown, so "first run" counts hold in any order.
+    from app.models.item import Category, Item, Warehouse
+    from app.models.stock import (
+        StockLevel,
+        StockTransaction,
+        StockTransactionLine,
+    )
+
+    for model in (StockTransactionLine, StockTransaction, StockLevel, Item,
+                  User, Warehouse, Category, RolePermission, Permission, Role):
+        session.query(model).delete()
     session.flush()
     counts = seed_reference_data(session)
     assert counts["permissions_created"] == len(PERMISSIONS)

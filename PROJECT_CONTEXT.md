@@ -83,16 +83,15 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phase 0, 1 and 2 complete. Phase 2 (auth & access control) shipped:
-  login/refresh/logout/me/change-password, JWT + rotating refresh cookie
-  with family reuse-detection, lockout (5/15min), timing-equalised login,
-  Origin CSRF backstop, deny-by-default permission deps with route-table
-  audit test, users & roles APIs with self/last-admin/system protections,
-  audit hooks, full RBAC matrix tests. Gate: lint, typecheck, 71/71 tests,
-  health; live stack smoke passed (must-change gate enforced).
-- Notable fix during tests: security state written before an error
-  response (lock counters, family revocation) must be committed
-  explicitly — the request-session rollback on raise would otherwise
-  discard it.
-- Next: Phase 3 (master data API: categories/warehouses/items CRUD).
+- Phases 0-3 complete. Phase 3 (master data API) shipped: categories,
+  warehouses and items CRUD with uniqueness conflicts, FR delete rules
+  (category in-use, warehouse with transactions/stock, item with
+  transactions), SKU lock after first transaction, inactive-category
+  guard, item list with total_stock/low_stock/trigram search/sort
+  allow-list/paging, detail with stock per warehouse + last 10 movements,
+  field-level audit diffs. Quantities serialised as 3-dp strings per §6.1.
+- Gate: lint, typecheck, 81/81 tests, health; live 401 default-deny
+  verified on :8080.
+- Next: Phase 4 (stock engine API: stock in/out with idempotency, void,
+  balance consistency, /stock endpoints).
   rate limiting per T-201+ in TASKS.md).
