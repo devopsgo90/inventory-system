@@ -1,0 +1,28 @@
+# Development overrides (auto-loaded by `docker compose`).
+# Production runs `docker compose -f docker-compose.yml up -d` only.
+
+services:
+  # NOTE: do not publish a host port for `db`: the engine silently drops
+  # published ports for containers attached only to internal networks
+  # (backend_net is `internal: true`). Host-side access in dev goes through
+  # `make db-shell` (psql in-container) and `make test` (pytest inside the
+  # compose network).
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    command: uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000
+    environment:
+      APP_ENV: development
+      ENABLE_DOCS: "true"
+    volumes:
+      - ./backend:/app
+    read_only: false
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  nginx:
+    # Keep the production static build; `make dev-frontend` serves the
+    # hot-reloaded app instead (Vite proxies /api to 127.0.0.1:8080 or :8000).
+    restart: "no"
