@@ -15,8 +15,8 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
-    String,
     SmallInteger,
+    String,
     Text,
     UniqueConstraint,
     desc,
@@ -32,12 +32,12 @@ TRANSACTION_TYPE = PgEnum("IN", "OUT", name="transaction_type")
 TRANSACTION_STATUS = PgEnum("posted", "voided", name="transaction_status")
 
 
-class TransactionType(str, enum.Enum):
+class TransactionType(str, enum.Enum):  # noqa: UP042  # str() stays name-based; Pydantic/PgEnum rely on (str, Enum)
     IN = "IN"
     OUT = "OUT"
 
 
-class TransactionStatus(str, enum.Enum):
+class TransactionStatus(str, enum.Enum):  # noqa: UP042  # same rationale as TransactionType
     posted = "posted"
     voided = "voided"
 
@@ -99,9 +99,7 @@ class StockTransaction(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    voided_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
-    )
+    voided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     void_reason: Mapped[str | None] = mapped_column(Text)
 

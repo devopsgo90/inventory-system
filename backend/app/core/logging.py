@@ -51,6 +51,4 @@ def configure_logging(level: str = "INFO") -> None:
 
 
 def log_extra(logger: logging.Logger, level: str, message: str, **fields: object) -> None:
-    logger.log(
-        getattr(logging, level.upper()), message, extra={"extra_fields": fields}
-    )
+    logger.log(getattr(logging, level.upper()), message, extra={"extra_fields": fields})

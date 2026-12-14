@@ -26,17 +26,16 @@ def ready() -> JSONResponse:
             conn.execute(text("SELECT 1"))
             detail["database"] = "ok"
             try:
-                current = conn.execute(
-                    text("SELECT version_num FROM alembic_version")
-                ).scalar()
+                current = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
             except Exception:
                 conn.rollback()
                 current = None
             detail["migrations"] = current or "none"
         ok = bool(current)
-    except Exception as exc:
+    except Exception:
         detail["database"] = "unreachable"
         ok = False
     status_code = 200 if ok else 503
-    return JSONResponse({"status": "ready" if ok else "not_ready", **detail},
-                        status_code=status_code)
+    return JSONResponse(
+        {"status": "ready" if ok else "not_ready", **detail}, status_code=status_code
+    )

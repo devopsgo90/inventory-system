@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from tests.integration.test_migrations import expected_head
 
 
 @pytest.fixture()
@@ -25,7 +26,7 @@ def test_ready_needs_database(client: TestClient, engine) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["database"] == "ok"
-    assert body["migrations"] == "0005_audit"
+    assert body["migrations"] == expected_head()
 
 
 def test_error_envelope_on_404(client: TestClient) -> None:

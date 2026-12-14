@@ -1,6 +1,8 @@
 COMPOSE = docker compose
 PY = $(COMPOSE) exec -T backend python
-ALEMBIC = $(COMPOSE) exec -T backend alembic
+# Alembic runs through the one-shot migrate service: it is the only container
+# that holds owner (DDL) credentials (T-108).
+ALEMBIC = $(COMPOSE) run --rm migrate alembic
 
 .DEFAULT_GOAL := help
 .PHONY: help up down restart ps logs logs-backend logs-nginx logs-db \

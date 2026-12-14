@@ -6,6 +6,8 @@ prevent ORDER BY injection; direction suffix '-' means DESC.
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import Query
 from pydantic import BaseModel, field_validator
 from sqlalchemy import asc, desc
@@ -38,8 +40,7 @@ def page_params(
     return PageParams(page=page, page_size=page_size)
 
 
-def apply_sort(stmt: Select, allowed: dict[str, object], sort: str | None,
-               default: str) -> Select:
+def apply_sort(stmt: Select, allowed: dict[str, Any], sort: str | None, default: str) -> Select:
     """Apply `-field`/`field` sorting; unknown or empty falls back to default.
 
     `allowed` maps sort keys to columns or column expressions.

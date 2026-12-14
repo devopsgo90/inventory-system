@@ -9,6 +9,7 @@ def _base(**over) -> Settings:
         # leak into unit checks of the constructed URL.
         "test_database_url": None,
         "postgres_password": "not-the-example-password-1",
+        "app_db_password": "unit-app-secret-not-example-123",
         "jwt_secret": "x" * 40,
         "bootstrap_admin_password": "correct horse battery staple",
         **over,
@@ -49,14 +50,25 @@ def test_weak_admin_password_rejected() -> None:
 
 
 def test_database_url_shape() -> None:
-    s = _base(postgres_host="db", postgres_port=5432, postgres_db="inventory",
-              postgres_user="inv", postgres_password="pw123")
+    """API URL uses the restricted app role; migration URL uses the owner."""
+    s = _base(
+        postgres_host="db",
+        postgres_port=5432,
+        postgres_db="inventory",
+        postgres_user="inv",
+        postgres_password="owner-secret-1",
+        app_db_password="app-secret-2",
+    )
     url = s.database_url
     # Compare without embedding the secret literal in assertions (sanitizers
     # and logs must never see password material from tests).
-    assert url.startswith("postgresql+psycopg://inv:")
+    assert url.startswith("postgresql+psycopg://inventory_app:")
     assert url.endswith("@db:5432/inventory")
-    assert "pw123" in url
+    assert "app-secret-2" in url and "owner-secret-1" not in url
+    murl = s.migration_database_url
+    assert murl.startswith("postgresql+psycopg://inv:")
+    assert murl.endswith("@db:5432/inventory")
+    assert "owner-secret-1" in murl and "app-secret-2" not in murl
 
 
 def test_test_database_url_override() -> None:

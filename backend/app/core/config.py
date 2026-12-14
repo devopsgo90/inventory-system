@@ -28,12 +28,17 @@ class Settings(BaseSettings):
     app_timezone: str = "Asia/Jakarta"
     enable_docs: bool = False
 
-    # Database
+    # Database (owner/migration credentials)
     postgres_host: str = "db"
     postgres_port: int = 5432
     postgres_db: str = "inventory"
     postgres_user: str = "inventory"
     postgres_password: str = ""
+
+    # Database (restricted application role — T-108). The API connects with
+    # these; it can never run DDL or delete audit/transaction history.
+    app_db_user: str = "inventory_app"
+    app_db_password: str = ""
 
     # Auth / tokens
     jwt_secret: str = ""
@@ -55,6 +60,17 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
+        """URL used by the API engine: the restricted application role."""
+        if self.test_database_url:
+            return self.test_database_url
+        return (
+            f"postgresql+psycopg://{self.app_db_user}:{self.app_db_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
+
+    @property
+    def migration_database_url(self) -> str:
+        """URL used by Alembic and seeding: the table-owning role."""
         if self.test_database_url:
             return self.test_database_url
         return (
@@ -74,9 +90,15 @@ class Settings(BaseSettings):
             problems.append("JWT_SECRET must be set and at least 32 characters")
         if self.jwt_secret in _PLACEHOLDER_SECRETS:
             problems.append("JWT_SECRET is still the example placeholder")
-        if not self.postgres_password:
-            problems.append("POSTGRES_PASSWORD must be set")
-        if self.postgres_password in _PLACEHOLDER_SECRETS:
+        if not self.app_db_password:
+            problems.append("APP_DB_PASSWORD must be set")
+        elif len(self.app_db_password) < 10:
+            problems.append("APP_DB_PASSWORD must be at least 10 characters")
+        if self.app_db_password in _PLACEHOLDER_SECRETS:
+            problems.append("APP_DB_PASSWORD is still the example placeholder")
+        # Owner credentials are only present in the migrate container; when
+        # they are, they must be real.
+        if self.postgres_password and self.postgres_password in _PLACEHOLDER_SECRETS:
             problems.append("POSTGRES_PASSWORD is still the example placeholder")
         if self.bootstrap_admin_password in _PLACEHOLDER_SECRETS:
             problems.append("BOOTSTRAP_ADMIN_PASSWORD is still the example placeholder")

@@ -53,20 +53,20 @@ Milestones
 
 ## Phase 1 — Database and backend core
 
-- [ ] T-101 (S) Settings module (pydantic-settings); refuse to start on weak or missing secrets (NFR-11)
-- [ ] T-102 (S) SQLAlchemy engine, session dependency, declarative base, naming convention for constraints
-- [ ] T-103 (S) Alembic setup; migration 0001: extensions `citext`, `pg_trgm`
-- [ ] T-104 (M) Models + migration: roles, permissions, role_permissions, users, refresh_tokens
-- [ ] T-105 (M) Models + migration: categories, warehouses, items
-- [ ] T-106 (M) Models + migration: stock_levels, stock_transactions, stock_transaction_lines, transaction_counters, enums, CHECK constraints
-- [ ] T-107 (S) Model + migration: audit_logs
-- [ ] T-108 (S) Database roles: owner for migrations, restricted application role; grants as in section 5.3
-- [ ] T-109 (M) Idempotent seed: permission catalogue, four system roles, initial admin from environment (FR-AUTH-06, FR-ROLE-01)
-- [ ] T-110 (M) Error framework: exception classes, handlers, uniform error body with request ID
-- [ ] T-111 (S) Structured JSON logging, request ID middleware, sensitive field redaction (NFR-07)
-- [ ] T-112 (S) Pagination, sorting (allow-list), and filter helpers; common response schemas
-- [ ] T-113 (S) Readiness endpoint: DB reachable and migrations at head
-- [ ] T-114 (S) Test: migrations upgrade from empty and downgrade to base cleanly
+- [x] T-101 (S) Settings module (pydantic-settings); refuse to start on weak or missing secrets (NFR-11)
+- [x] T-102 (S) SQLAlchemy engine, session dependency, declarative base, naming convention for constraints
+- [x] T-103 (S) Alembic setup; migration 0001: extensions `citext`, `pg_trgm`
+- [x] T-104 (M) Models + migration: roles, permissions, role_permissions, users, refresh_tokens
+- [x] T-105 (M) Models + migration: categories, warehouses, items
+- [x] T-106 (M) Models + migration: stock_levels, stock_transactions, stock_transaction_lines, transaction_counters, enums, CHECK constraints
+- [x] T-107 (S) Model + migration: audit_logs
+- [x] T-108 (S) Database roles: owner for migrations, restricted application role; grants as in section 5.3
+- [x] T-109 (M) Idempotent seed: permission catalogue, four system roles, initial admin from environment (FR-AUTH-06, FR-ROLE-01)
+- [x] T-110 (M) Error framework: exception classes, handlers, uniform error body with request ID
+- [x] T-111 (S) Structured JSON logging, request ID middleware, sensitive field redaction (NFR-07)
+- [x] T-112 (S) Pagination, sorting (allow-list), and filter helpers; common response schemas
+- [x] T-113 (S) Readiness endpoint: DB reachable and migrations at head
+- [x] T-114 (S) Test: migrations upgrade from empty and downgrade to base cleanly
 
 ## Phase 2 — Auth and access control
 

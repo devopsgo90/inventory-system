@@ -18,6 +18,9 @@ services:
       ENABLE_DOCS: "true"
     volumes:
       - ./backend:/app
+    # Host bind mount is owned by the developer uid; run as it so tooling
+    # caches (.ruff_cache, .pytest_cache) and __pycache__ stay writable.
+    user: "1000:1000"
     read_only: false
     ports:
       - "127.0.0.1:8000:8000"
@@ -26,3 +29,10 @@ services:
     # Keep the production static build; `make dev-frontend` serves the
     # hot-reloaded app instead (Vite proxies /api to 127.0.0.1:8080 or :8000).
     restart: "no"
+
+  migrate:
+    # Source mount so `make revision` autogeneration writes back to the host,
+    # and host uid so the created files stay owned by the developer.
+    volumes:
+      - ./backend:/app
+    user: "1000:1000"

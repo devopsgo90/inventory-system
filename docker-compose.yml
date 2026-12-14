@@ -8,8 +8,10 @@ x-app-env: &app-env
   POSTGRES_HOST: db
   POSTGRES_PORT: "5432"
   POSTGRES_DB: ${POSTGRES_DB}
-  POSTGRES_USER: ${POSTGRES_USER}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  # API connects with the restricted role (T-108); owner credentials exist
+  # only in the migrate container.
+  APP_DB_USER: ${APP_DB_USER:-inventory_app}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD}
   JWT_SECRET: ${JWT_SECRET}
   ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-15}
   REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
@@ -40,7 +42,11 @@ services:
   migrate:
     build: ./backend
     restart: "no"
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # owner/migration credentials — only this container sees them
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     command: sh -c "alembic upgrade head && python -m app.seed"
     depends_on:
       db:

@@ -42,8 +42,12 @@ class Warehouse(Base, TimestampMixin):
 class Item(Base, TimestampMixin):
     __tablename__ = "items"
     __table_args__ = (
-        Index("ix_items_name_trgm", "name", postgresql_using="gin",
-              postgresql_ops={"name": "gin_trgm_ops"}),
+        Index(
+            "ix_items_name_trgm",
+            "name",
+            postgresql_using="gin",
+            postgresql_ops={"name": "gin_trgm_ops"},
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -57,8 +61,6 @@ class Item(Base, TimestampMixin):
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     min_stock: Mapped[float] = mapped_column(Numeric(14, 3), default=0, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
-    )
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
     category: Mapped[Category] = relationship(back_populates="items")

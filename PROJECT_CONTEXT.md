@@ -83,22 +83,19 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phase: Phase 0 (foundation) implemented and verified on the dev machine.
-- Verified: `make test` = 36/36 (28 unit + 8 integration inside the compose
-  network); migrations 0001-0005 apply clean and downgrade to base; seed is
-  idempotent (16 permissions, 4 roles, bootstrap admin); frontend builds
-  (Vitest green); stack serves the placeholder SPA and /api/v1/health at
-  http://127.0.0.1:8080.
-- Dev quirk (WSL + Docker Desktop): the engine SILENTLY drops published ports
-  for containers attached only to an internal network (backend_net). The db
-  therefore has no host port in dev; use `make db-shell` (psql) and
-  `make test` (pytest inside the network). See comment in
-  docker-compose.override.yml.
-- Phase 0 fixes landed: 0004 enums need create_type=False (duplicate CREATE
-  TYPE); migration CHECK-constraint names must be short (the metadata naming
-  convention adds the ck_<table>_ prefix, double-applying produced
-  ck_x_ck_x_ names); Makefile test target interpolates credentials from a
-  sourced .env; vite.config uses defineConfig from vitest/config with
-  vitest ^3 matching vite ^6.
-- Git: repository initialised, still zero commits (all files untracked).
-- Next: commit Phase 0, T-012 clean-clone check, then Phase 1 (T-101+).
+- Phase 0 and Phase 1 complete: foundation plus DB/backend core.
+- T-108 done: restricted application role `inventory_app` (created by
+  migration 0006 with grants per 5.3, default privileges for future tables,
+  no DELETE on history tables, void-column-only UPDATE on
+  stock_transactions). Compose now gives owner credentials exclusively to
+  the one-shot migrate container; the API connects as `inventory_app`
+  (verified via pg_stat_activity and 9 dedicated grant tests).
+- Tooling: `make migrate`/`make revision` run through the migrate service;
+  dev backend/migrate containers run as the host uid (1000) so mounted
+  caches are writable. Full gate green: make lint, typecheck, test
+  (45/45), health.
+- Dev quirk (WSL + Docker Desktop): the engine silently drops published
+  ports for containers attached only to an internal network (backend_net);
+  the db has no host port in dev — use `make db-shell` / `make test`.
+- Next: Phase 2 (auth: login/refresh/logout, JWT, token rotation,
+  rate limiting per T-201+ in TASKS.md).

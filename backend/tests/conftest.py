@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
-from urllib.parse import quote, urlparse, urlunparse
 
 import pytest
 from sqlalchemy import Engine, create_engine, text
@@ -64,8 +63,9 @@ def engine() -> Iterator[Engine]:
 
 
 def _run_migrations(eng: Engine, revision: str) -> None:
-    from alembic import command
     from alembic.config import Config
+
+    from alembic import command
 
     here = os.path.dirname(os.path.dirname(__file__))  # backend/
     cfg = Config(os.path.join(here, "alembic.ini"))

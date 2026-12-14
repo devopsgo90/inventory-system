@@ -25,8 +25,12 @@ def seed_reference_data(db: Session) -> dict[str, int]:
 
     Returns counters for logging/tests. Does not commit (caller's unit of work).
     """
-    counts = {"permissions_created": 0, "permissions_updated": 0,
-              "roles_created": 0, "users_created": 0}
+    counts = {
+        "permissions_created": 0,
+        "permissions_updated": 0,
+        "roles_created": 0,
+        "users_created": 0,
+    }
 
     # --- permissions: fixed catalogue, full sync ---
     existing_perms = {p.code: p for p in db.scalars(select(Permission))}
@@ -48,9 +52,7 @@ def seed_reference_data(db: Session) -> dict[str, int]:
     existing_roles = {r.name.lower(): r for r in db.scalars(select(Role))}
     for role_name, perm_codes in DEFAULT_ROLES.items():
         role = existing_roles.get(role_name.lower())
-        wanted = all_perms if role_name == "Admin" else [
-            existing_perms[c] for c in perm_codes
-        ]
+        wanted = all_perms if role_name == "Admin" else [existing_perms[c] for c in perm_codes]
         if role is None:
             role = Role(name=role_name, is_system=True, permissions=wanted)
             db.add(role)
@@ -64,9 +66,7 @@ def seed_reference_data(db: Session) -> dict[str, int]:
     # --- bootstrap admin: created once, never overwritten ---
     settings = get_settings()
     admin_role = existing_roles["admin"]
-    admin = db.scalar(
-        select(User).where(User.username == settings.bootstrap_admin_username)
-    )
+    admin = db.scalar(select(User).where(User.username == settings.bootstrap_admin_username))
     if admin is None and settings.bootstrap_admin_password:
         admin = User(
             username=settings.bootstrap_admin_username,

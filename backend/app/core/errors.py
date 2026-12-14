@@ -20,9 +20,7 @@ class AppError(Exception):
     code: str = "INTERNAL"
     http_status: int = status.HTTP_500_INTERNAL_SERVER_ERROR
 
-    def __init__(
-        self, message: str, details: list[dict[str, Any]] | None = None
-    ) -> None:
+    def __init__(self, message: str, details: list[dict[str, Any]] | None = None) -> None:
         self.message = message
         self.details = details or []
         super().__init__(message)
@@ -74,8 +72,9 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(_envelope(exc.code, exc.message, exc.details),
-                            status_code=exc.http_status)
+        return JSONResponse(
+            _envelope(exc.code, exc.message, exc.details), status_code=exc.http_status
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -97,14 +96,17 @@ def register_exception_handlers(app: FastAPI) -> None:
             405: "METHOD_NOT_ALLOWED",
             429: "RATE_LIMITED",
         }.get(exc.status_code, "HTTP_ERROR")
-        return JSONResponse(
-            _envelope(code, str(exc.detail)), status_code=exc.status_code
-        )
+        return JSONResponse(_envelope(code, str(exc.detail)), status_code=exc.status_code)
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
-        log_extra(logger, "error", "unhandled_exception", path=request.url.path,
-                  error_type=type(exc).__name__)
+        log_extra(
+            logger,
+            "error",
+            "unhandled_exception",
+            path=request.url.path,
+            error_type=type(exc).__name__,
+        )
         return JSONResponse(
             _envelope("INTERNAL", "An internal error occurred."),
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

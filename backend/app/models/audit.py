@@ -21,9 +21,7 @@ class AuditLog(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
-    )
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     entity_type: Mapped[str | None] = mapped_column(String(50))
     entity_id: Mapped[int | None] = mapped_column(BigInteger)
