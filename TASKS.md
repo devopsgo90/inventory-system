@@ -111,16 +111,16 @@ Milestones
 
 ## Phase 5 — Dashboard and export API
 
-- [ ] T-501 (M) Dashboard endpoints: summary, movements, recent transactions, distribution (FR-DASH-01..05)
-- [ ] T-502 (M) Excel writer utility: write-only workbook, typed cells, frozen header, metadata sheet, formula-injection sanitising, row cap (FR-EXP-06, 07)
-- [ ] T-503 (S) Export: items (FR-EXP-01)
-- [ ] T-504 (S) Export: current stock (FR-EXP-02)
-- [ ] T-505 (S) Export: transactions (FR-EXP-03)
-- [ ] T-506 (S) Export: low stock and stock card (FR-EXP-04, 05)
-- [ ] T-507 (S) GET /audit-logs (FR-AUD-02)
-- [ ] T-508 (M) Tests: dashboard figures against fixtures; exported files reopened and checked
-- [ ] T-509 (S) Seed script for realistic demo data and a volume data set; check list endpoints against NFR-02
-- [ ] T-510 (S) Export OpenAPI to `docs/api.md`; review every endpoint description and example (M2)
+- [x] T-501 (M) Dashboard endpoints: summary, movements, recent transactions, distribution (FR-DASH-01..05)
+- [x] T-502 (M) Excel writer utility: write-only workbook, typed cells, frozen header, metadata sheet, formula-injection sanitising, row cap (FR-EXP-06, 07)
+- [x] T-503 (S) Export: items (FR-EXP-01)
+- [x] T-504 (S) Export: current stock (FR-EXP-02)
+- [x] T-505 (S) Export: transactions (FR-EXP-03)
+- [x] T-506 (S) Export: low stock and stock card (FR-EXP-04, 05)
+- [x] T-507 (S) GET /audit-logs (FR-AUD-02)
+- [x] T-508 (M) Tests: dashboard figures against fixtures; exported files reopened and checked
+- [x] T-509 (S) Seed script for realistic demo data and a volume data set; check list endpoints against NFR-02
+- [x] T-510 (S) Export OpenAPI to `docs/api.md`; review every endpoint description and example (M2)
 
 ## Phase 6 — Frontend foundation
 

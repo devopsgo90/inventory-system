@@ -24,6 +24,7 @@ from app.schemas.transactions import (
     TransactionPost,
     VoidRequest,
 )
+from app.services import reporting
 from app.services import stock as engine
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
@@ -107,6 +108,7 @@ def create_stock_in(
     actor: CurrentUser,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
+    """FR-TRX-01: post a Stock In; optional Idempotency-Key header replays safely."""
     trx, replayed = engine.post(
         db, request, actor, "IN", payload, _parse_idempotency(idempotency_key)
     )
@@ -129,6 +131,7 @@ def create_stock_out(
     actor: CurrentUser,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
+    """FR-TRX-01/04: post a Stock Out; 409 lists every short line."""
     trx, replayed = engine.post(
         db, request, actor, "OUT", payload, _parse_idempotency(idempotency_key)
     )
@@ -145,6 +148,7 @@ def create_stock_out(
 def void_transaction(
     trx_id: int, payload: VoidRequest, request: Request, db: DbSession, actor: CurrentUser
 ):
+    """FR-TRX-08: void a posted transaction; the reversal keeps the record."""
     trx = engine.void(db, request, actor, trx_id, payload.reason)
     return TransactionOut.model_validate(_to_out(db, trx))
 
@@ -167,6 +171,7 @@ def list_transactions(
     created_by: int | None = Query(default=None),
     item_id: int | None = Query(default=None),
 ):
+    """FR-HIST-01: paged transaction history with filters and search."""
     stmt = select(StockTransaction)
     if type:
         stmt = stmt.where(StockTransaction.type == type)
@@ -225,6 +230,7 @@ def list_transactions(
     dependencies=[Depends(require_permission("transaction:view"))],
 )
 def transaction_detail(trx_id: int, db: DbSession):
+    """FR-HIST-02: one transaction header with its lines."""
     trx = db.get(StockTransaction, trx_id)
     if trx is None:
         from app.core.errors import NotFound
@@ -250,117 +256,14 @@ def stock_card(
     date_from: date | None = Query(default=None),
     date_to: date | None = Query(default=None),
 ):
+    """FR-HIST-03: per-item ledger with running balance and void rows."""
     item = db.get(Item, item_id)
     if item is None:
         from app.core.errors import NotFound
 
         raise NotFound("Item not found")
 
-    stmt = (
-        select(
-            StockTransaction.id,
-            StockTransaction.transaction_no,
-            StockTransaction.type,
-            StockTransaction.status,
-            StockTransaction.transaction_date,
-            StockTransaction.created_at,
-            StockTransaction.voided_at,
-            StockTransaction.reference_no,
-            StockTransaction.counterparty,
-            StockTransaction.warehouse_id,
-            Warehouse.name,
-            StockTransactionLine.quantity,
-            StockTransactionLine.notes,
-        )
-        .join(StockTransactionLine, StockTransactionLine.transaction_id == StockTransaction.id)
-        .join(Warehouse, Warehouse.id == StockTransaction.warehouse_id)
-        .where(StockTransactionLine.item_id == item_id)
-    )
-    if warehouse_id is not None:
-        stmt = stmt.where(StockTransaction.warehouse_id == warehouse_id)
-    rows = db.execute(
-        stmt.order_by(
-            StockTransaction.created_at, StockTransaction.id, StockTransactionLine.line_no
-        )
-    ).all()
-
-    # event list: every line stands as posted/voided history; voided
-    # transactions gain a SEPARATE reversing event dated voided_at (§5.3)
-    events: list[tuple] = []
-    for (
-        t_id,
-        tno,
-        ttype,
-        tstatus,
-        tdate,
-        created_at,
-        voided_at,
-        ref,
-        cp,
-        wh_id,
-        wh_name,
-        qty,
-        notes,
-    ) in rows:
-        sign = Decimal(1) if str(ttype) == "IN" else Decimal(-1)
-        events.append(
-            (
-                created_at,
-                t_id,
-                tno,
-                str(ttype),
-                tstatus,
-                tdate,
-                sign * qty,
-                ref,
-                cp,
-                wh_id,
-                wh_name,
-                None,
-                notes,
-            )
-        )
-        if tstatus == "voided" and voided_at is not None:
-            events.append(
-                (
-                    voided_at,
-                    t_id,
-                    tno,
-                    f"{ttype}-VOID",
-                    "voided",
-                    voided_at.date(),
-                    -sign * qty,
-                    ref,
-                    cp,
-                    wh_id,
-                    wh_name,
-                    voided_at,
-                    None,
-                )
-            )
-
-    events.sort(key=lambda e: (e[0], e[1]))
-    movements: list[StockCardRow] = []
-    for ev in events:
-        (t_id, tno, label, status, eff_date, delta, ref, cp, wh_id, wh_name, v_at, n) = ev[1:]
-        last = movements[-1].balance if movements else Decimal(0)
-        movements.append(
-            StockCardRow(
-                transaction_id=t_id,
-                transaction_no=tno,
-                type=label,
-                status=status,
-                effective_date=eff_date,
-                quantity=delta,
-                balance=last + delta,
-                warehouse_id=wh_id,
-                warehouse_name=wh_name,
-                reference_no=ref,
-                counterparty=cp,
-                voided_at=v_at,
-                notes=n,
-            )
-        )
+    movements = reporting.build_card_movements(db, item_id, warehouse_id)
 
     def in_window(m: StockCardRow) -> bool:
         return not (

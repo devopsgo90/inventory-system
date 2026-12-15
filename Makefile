@@ -64,6 +64,15 @@ revision: ## Autogenerate a migration: make revision m="add table x"
 seed: ## Seed reference data (permissions, roles, admin)
 	$(PY) -m app.seed
 
+seed-demo: ## Seed demo inventory data (categories, items, transactions)
+	$(PY) -m app.seed_demo --profile demo
+
+seed-volume: ## Seed volume data set (NFR-02): make seed-volume items=5000 tx=10000
+	$(PY) -m app.seed_demo --profile volume --items $(or $(items),5000) --transactions $(or $(tx),10000)
+
+docs-api: ## Export the OpenAPI spec to docs/api.md and review descriptions
+	$(COMPOSE) run --rm -v "$(CURDIR)/docs:/out" backend python -m app.docs_export /out/api.md
+
 db-shell: ## Open psql inside the db container
 	$(COMPOSE) exec db psql -U $$POSTGRES_USER $$POSTGRES_DB
 

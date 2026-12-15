@@ -5,6 +5,44 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-15 — Phase 5: dashboard and export API (M2)
+- Dashboard endpoints (dashboard:view): /dashboard/summary cards,
+  /dashboard/movements?days=1..90 zero-filled daily in/out series,
+  /dashboard/recent-transactions (latest 10 with line aggregates and
+  poster username), /dashboard/stock-distribution by warehouse and by
+  category. All figures live from the ledger; nothing stored (FR-DASH-01..05).
+- Excel writer service (app/services/excel.py): write-only openpyxl
+  workbook, bold header with frozen A2 pane, typed number/date/bool cells
+  (Decimal→float, aware datetimes normalised to naive UTC),
+  formula-injection apostrophe prefix on `= + - @` strings (§8),
+  Info metadata sheet (report, generation time UTC+local, user, filters,
+  row count), EXPORT_MAX_ROWS cap (default 100 000) enforced as a clean
+  400 EXPORT_ROW_LIMIT before any file ships (T-502, FR-EXP-06/07).
+- Export endpoints (report:export AND the view permission): /exports/items,
+  /exports/stock, /exports/transactions (one row per line, date range
+  required), /exports/low-stock, /exports/stock-card/{item_id} — filters
+  mirror their JSON list counterparts (FR-EXP-01..05).
+- GET /audit-logs: paged audit browsing with user_id/action/entity_type/
+  date filters, newest first (T-507, FR-AUD-02; audit:view).
+- Refactor: shared reporting queries + stock-card event builder moved to
+  app/services/reporting.py; /items/{id}/stock-card and api/stock/low now
+  consume them (behaviour unchanged).
+- Docs: every endpoint carries a summary+description; `make docs-api`
+  exports OpenAPI to docs/api.md including x-permissions derived from the
+  live dependency tree and fails on undocumented routes (T-510, M2).
+- Tooling: `make seed-demo` / `make seed-volume` (app/seed_demo.py) build
+  consistent demo/volume data (chunked inserts under psycopg's 65535-param
+  limit, ledger-mirrored balance_after, negative-safe voids);
+  scripts/perf_check.py measures NFR-02 latencies. On 5k items / 10k
+  transactions / 41k lines: list + dashboard p95 ≤ 130 ms; 30-day
+  transaction export ≈ 11 s (openpyxl-bound, under the 60 s proxy timeout).
+- Test-hygiene fixture `scope` added to tests/integration/conftest.py:
+  Phase 5 tests purge the rows they commit so the older global-assert
+  suites stay order-independent.
+- Gate: 122/122 tests green (23 new: dashboard figures vs fixtures,
+  xlsx reopened and verified, sanitising, row cap, permission AND),
+  ruff + mypy clean.
+
 ### 2026-12-15 — Phase 4: stock engine API
 - Atomic posting per §4.5: payload validation, Idempotency-Key replay
   (single transaction per key under races), stock-row ensure + ordered

@@ -26,6 +26,7 @@ _roles_router = APIRouter(prefix="/roles", tags=["roles"])
 
 @_perm_router.get("", response_model=list[PermissionOut])
 def list_permissions(db: DbSession):
+    """FR-ROLE-01: the fixed permission catalogue."""
     return roles_service.list_permissions(db)
 
 
@@ -35,6 +36,7 @@ def list_permissions(db: DbSession):
     dependencies=[Depends(require_permission("user:manage", "role:manage"))],
 )
 def list_roles(db: DbSession):
+    """FR-ROLE-02: every role with its permission set."""
     return RoleListResponse(items=roles_service.list_roles(db))
 
 
@@ -45,6 +47,7 @@ def list_roles(db: DbSession):
     dependencies=[Depends(require_permission("role:manage"))],
 )
 def create_role(payload: RoleCreate, request: Request, db: DbSession, actor: CurrentUser):
+    """FR-ROLE-02: create a custom role."""
     return roles_service.create_role(db, request, actor, payload)
 
 
@@ -52,6 +55,7 @@ def create_role(payload: RoleCreate, request: Request, db: DbSession, actor: Cur
     "/{role_id}", response_model=RoleOut, dependencies=[Depends(require_permission("role:manage"))]
 )
 def get_role(role_id: int, db: DbSession):
+    """FR-ROLE-02: role detail."""
     role = roles_service._role_or_404(db, role_id)
     return roles_service.role_out(role)
 
@@ -62,6 +66,7 @@ def get_role(role_id: int, db: DbSession):
 def patch_role(
     role_id: int, payload: RolePatch, request: Request, db: DbSession, actor: CurrentUser
 ):
+    """FR-ROLE-03: rename or re-grant permissions; system roles are protected."""
     return roles_service.update_role(db, request, actor, role_id, payload)
 
 
@@ -69,6 +74,7 @@ def patch_role(
     "/{role_id}", status_code=204, dependencies=[Depends(require_permission("role:manage"))]
 )
 def delete_role(role_id: int, request: Request, db: DbSession, actor: CurrentUser):
+    """FR-ROLE-04: delete an unused non-system role."""
     roles_service.delete_role(db, request, actor, role_id)
 
 

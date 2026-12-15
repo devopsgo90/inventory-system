@@ -87,3 +87,69 @@ def auth_header(client: TestClient, username: str, password: str = STRONG_PW) ->
     res = login(client, username, password)
     assert res.status_code == 200, res.text
     return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+@pytest.fixture()
+def scope(db: Session):
+    """Phase 5 tests purge everything they registered at teardown.
+
+    Older suites assert on global first-page/catalogue contents of the shared
+    integration DB; keeping this data around would make results order-dependent.
+    """
+    created: dict[str, list[int]] = {
+        "categories": [],
+        "warehouses": [],
+        "items": [],
+        "users": [],
+        "roles": [],
+    }
+    yield created
+
+    from sqlalchemy import or_, select
+
+    from app.models.item import Category, Item
+    from app.models.stock import StockLevel, StockTransaction, StockTransactionLine
+    from app.models.user import RefreshToken, Role, User
+
+    whs = created["warehouses"]
+    items = created["items"]
+    conds = []
+    if whs:
+        conds.append(StockTransaction.warehouse_id.in_(whs))
+    if items:
+        conds.append(
+            StockTransaction.id.in_(
+                select(StockTransactionLine.transaction_id).where(
+                    StockTransactionLine.item_id.in_(items)
+                )
+            )
+        )
+    if conds:
+        tids = [int(t) for t in db.scalars(select(StockTransaction.id).where(or_(*conds)))]
+        if tids:
+            db.query(StockTransactionLine).filter(
+                StockTransactionLine.transaction_id.in_(tids)
+            ).delete(synchronize_session=False)
+            db.query(StockTransaction).filter(StockTransaction.id.in_(tids)).delete(
+                synchronize_session=False
+            )
+        level_conds = []
+        if items:
+            level_conds.append(StockLevel.item_id.in_(items))
+        if whs:
+            level_conds.append(StockLevel.warehouse_id.in_(whs))
+        db.query(StockLevel).filter(or_(*level_conds)).delete(synchronize_session=False)
+    if items:
+        db.query(Item).filter(Item.id.in_(items)).delete(synchronize_session=False)
+    if created["users"]:
+        db.query(RefreshToken).filter(RefreshToken.user_id.in_(created["users"])).delete(
+            synchronize_session=False
+        )
+        db.query(User).filter(User.id.in_(created["users"])).delete(synchronize_session=False)
+    if created["roles"]:
+        db.query(Role).filter(Role.id.in_(created["roles"])).delete(synchronize_session=False)
+    if created["categories"]:
+        db.query(Category).filter(Category.id.in_(created["categories"])).delete(
+            synchronize_session=False
+        )
+    db.commit()

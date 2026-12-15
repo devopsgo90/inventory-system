@@ -45,6 +45,7 @@ def list_users(
     role_id: int | None = Query(default=None),
     active: bool | None = Query(default=None),
 ):
+    """FR-USER-01: paged user directory."""
     stmt = select(User)
     if search:
         like = f"%{search}%"
@@ -70,17 +71,20 @@ def list_users(
 
 @router.post("", response_model=UserOut, status_code=201)
 def create_user(payload: UserCreate, request: Request, db: DbSession, actor: MANAGE):
+    """FR-USER-02: create a user; the first login must change the password."""
     user = users_service.create_user(db, request, actor, payload)
     return UserOut.model_validate(user)
 
 
 @router.get("/{user_id}", response_model=UserOut)
 def get_user(user_id: int, db: DbSession, actor: MANAGE):
+    """FR-USER-01: one user's detail."""
     return UserOut.model_validate(users_service.get_user_or_404(db, user_id))
 
 
 @router.patch("/{user_id}", response_model=UserOut)
 def patch_user(user_id: int, payload: UserPatch, request: Request, db: DbSession, actor: MANAGE):
+    """FR-USER-03: update profile fields, role, or active flag."""
     user = users_service.update_user(db, request, actor, user_id, payload)
     return UserOut.model_validate(user)
 
@@ -89,4 +93,5 @@ def patch_user(user_id: int, payload: UserPatch, request: Request, db: DbSession
 def reset_password(
     user_id: int, payload: ResetPasswordRequest, request: Request, db: DbSession, actor: MANAGE
 ):
+    """FR-USER-04 / FR-AUTH-07: admin-set new password, force change, revoke sessions."""
     users_service.reset_password(db, request, actor, user_id, payload.password)

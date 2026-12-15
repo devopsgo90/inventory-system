@@ -10,7 +10,7 @@ from sqlalchemy import func, or_, select
 
 from app.core.pagination import PageParams, apply_pagination, apply_sort
 from app.deps import DbSession, require_permission
-from app.models.item import Category, Item, Warehouse
+from app.models.item import Item, Warehouse
 from app.models.stock import StockLevel
 from app.schemas.transactions import (
     AvailabilityOut,
@@ -20,6 +20,9 @@ from app.schemas.transactions import (
     StockList,
     StockRow,
 )
+from app.services.reporting import low_stock_stmt as _low_stmt
+from app.services.reporting import out_of_stock_stmt
+from app.services.reporting import total_stock_sq as _total_stock
 
 router = APIRouter(prefix="/stock", tags=["stock"])
 
@@ -44,15 +47,6 @@ _stock_q = (
     .subquery()
 )
 
-_total_stock = (
-    select(
-        StockLevel.item_id.label("item_id"),
-        func.coalesce(func.sum(StockLevel.quantity), 0).label("total"),
-    )
-    .group_by(StockLevel.item_id)
-    .subquery()
-)
-
 
 @router.get("", response_model=StockList, dependencies=[_view])
 def list_stock(
@@ -63,6 +57,7 @@ def list_stock(
     warehouse_id: int | None = Query(default=None),
     category_id: int | None = Query(default=None),
 ):
+    """FR-WH-04: current balances per item x warehouse."""
     stmt = select(_stock_q).where(_stock_q.c.quantity != 0)
     if warehouse_id is not None:
         stmt = stmt.where(_stock_q.c.warehouse_id == warehouse_id)
@@ -113,6 +108,7 @@ def availability(
     item_id: int = Query(gt=0),
     warehouse_id: int = Query(gt=0),
 ):
+    """FR-TRX-10: available quantity of one item in one warehouse."""
     row = db.execute(
         select(StockLevel.quantity, Item.unit)
         .join(Item, Item.id == StockLevel.item_id)
@@ -130,30 +126,6 @@ def availability(
     return AvailabilityOut(item_id=item_id, warehouse_id=warehouse_id, quantity=row[0], unit=row[1])
 
 
-def _low_stmt(category_id: int | None):
-    stmt = (
-        select(
-            Item.id.label("item_id"),
-            Item.sku,
-            Item.name.label("item_name"),
-            Item.unit,
-            Category.name.label("category_name"),
-            Item.min_stock,
-            func.coalesce(_total_stock.c.total, 0).label("total"),
-        )
-        .join(Category, Category.id == Item.category_id)
-        .outerjoin(_total_stock, _total_stock.c.item_id == Item.id)
-        .where(
-            Item.is_active,
-            Item.min_stock > 0,
-            func.coalesce(_total_stock.c.total, 0) <= Item.min_stock,
-        )
-    )
-    if category_id is not None:
-        stmt = stmt.where(Item.category_id == category_id)
-    return stmt
-
-
 @router.get("/low", response_model=LowStockList, dependencies=[_view])
 def low_stock(
     db: DbSession,
@@ -161,6 +133,7 @@ def low_stock(
     sort: str | None = Query(default=None, max_length=50),
     category_id: int | None = Query(default=None),
 ):
+    """FR-ALERT-01/02: low-stock list with shortage quantities."""
     base = _low_stmt(category_id)
     total = db.scalar(select(func.count()).select_from(base.order_by(None).subquery())) or 0
     stmt = base
@@ -197,18 +170,9 @@ def low_stock(
 
 @router.get("/low/count", response_model=LowStockCount, dependencies=[_view])
 def low_stock_count(db: DbSession):
+    """FR-ALERT-03: badge counts for low and out-of-stock items."""
     low = (
         db.scalar(select(func.count()).select_from(_low_stmt(None).order_by(None).subquery())) or 0
     )
-    out = (
-        db.scalar(
-            select(func.count()).select_from(
-                select(Item.id)
-                .outerjoin(_total_stock, _total_stock.c.item_id == Item.id)
-                .where(Item.is_active, func.coalesce(_total_stock.c.total, 0) == 0)
-                .subquery()
-            )
-        )
-        or 0
-    )
+    out = db.scalar(select(func.count()).select_from(out_of_stock_stmt().subquery())) or 0
     return LowStockCount(low=int(low), out_of_stock=int(out))

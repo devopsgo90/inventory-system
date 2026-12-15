@@ -2,7 +2,10 @@
 
 from fastapi import APIRouter
 
+from app.api.audit import router as audit_router
 from app.api.auth import router as auth_router
+from app.api.dashboard import router as dashboard_router
+from app.api.exports import router as exports_router
 from app.api.health import router as health_router
 from app.api.items import router as items_router
 from app.api.master import categories_router, warehouses_router
@@ -23,3 +26,6 @@ api_router.include_router(items_router)
 api_router.include_router(transactions_router)
 api_router.include_router(card_router)
 api_router.include_router(stock_router)
+api_router.include_router(dashboard_router)
+api_router.include_router(exports_router)
+api_router.include_router(audit_router)

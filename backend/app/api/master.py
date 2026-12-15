@@ -49,6 +49,7 @@ def list_categories(
     search: str | None = Query(default=None, max_length=100),
     active: bool | None = Query(default=None),
 ):
+    """FR-CAT-01: paged category list."""
     stmt = select(Category)
     if search:
         like = f"%{search}%"
@@ -84,11 +85,13 @@ def create_category(
     db: DbSession,
     actor=Depends(require_permission("category:manage")),
 ):
+    """FR-CAT-02: create a category (code and name are unique)."""
     return sc.CategoryOut.model_validate(master.create_category(db, request, actor, payload))
 
 
 @categories_router.get("/{obj_id}", response_model=sc.CategoryOut, dependencies=[_cat_view])
 def category_detail(obj_id: int, db: DbSession):
+    """FR-CAT-01: category detail."""
     return sc.CategoryOut.model_validate(master.get_category_or_404(db, obj_id))
 
 
@@ -100,6 +103,7 @@ def patch_category(
     db: DbSession,
     actor=Depends(require_permission("category:manage")),
 ):
+    """FR-CAT-03: rename, describe, or re-activate a category."""
     return sc.CategoryOut.model_validate(
         master.update_category(db, request, actor, obj_id, payload)
     )
@@ -112,6 +116,7 @@ def delete_category(
     db: DbSession,
     actor=Depends(require_permission("category:manage")),
 ):
+    """FR-CAT-03: delete only while never referenced; otherwise deactivate."""
     master.delete_category(db, request, actor, obj_id)
 
 
@@ -131,6 +136,7 @@ def list_warehouses(
     search: str | None = Query(default=None, max_length=100),
     active: bool | None = Query(default=None),
 ):
+    """FR-WH-01: paged warehouse list."""
     stmt = select(Warehouse)
     if search:
         like = f"%{search}%"
@@ -166,11 +172,13 @@ def create_warehouse(
     db: DbSession,
     actor=Depends(require_permission("warehouse:manage")),
 ):
+    """FR-WH-02: create a warehouse (code and name are unique)."""
     return sc.WarehouseOut.model_validate(master.create_warehouse(db, request, actor, payload))
 
 
 @warehouses_router.get("/{obj_id}", response_model=sc.WarehouseOut, dependencies=[_wh_view])
 def warehouse_detail(obj_id: int, db: DbSession):
+    """FR-WH-01: warehouse detail."""
     return sc.WarehouseOut.model_validate(master.get_warehouse_or_404(db, obj_id))
 
 
@@ -182,6 +190,7 @@ def patch_warehouse(
     db: DbSession,
     actor=Depends(require_permission("warehouse:manage")),
 ):
+    """FR-WH-03: rename, describe, or re-activate a warehouse."""
     return sc.WarehouseOut.model_validate(
         master.update_warehouse(db, request, actor, obj_id, payload)
     )
@@ -194,4 +203,5 @@ def delete_warehouse(
     db: DbSession,
     actor=Depends(require_permission("warehouse:manage")),
 ):
+    """FR-WH-03: delete only while never referenced; otherwise deactivate."""
     master.delete_warehouse(db, request, actor, obj_id)

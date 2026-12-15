@@ -40,6 +40,7 @@ def list_items(
     active: bool | None = Query(default=None),
     low_stock: bool | None = Query(default=None),
 ):
+    """FR-ITEM-02: paged item search with filters and total-stock column."""
     stmt = select(Item, _stock_sum.c.total_stock).outerjoin(
         _stock_sum, _stock_sum.c.item_id == Item.id
     )
@@ -94,12 +95,14 @@ def create_item(
     db: DbSession,
     actor=Depends(require_permission("item:manage")),
 ):
+    """FR-ITEM-01: create an item; SKU is unique."""
     item = master.create_item(db, request, actor, payload)
     return sc.ItemOut.model_validate(item)
 
 
 @router.get("/{item_id}", response_model=sc.ItemDetail, dependencies=[_item_view])
 def item_detail(item_id: int, db: DbSession):
+    """FR-ITEM-03: item with per-warehouse stock and recent movements."""
     item = master.get_item_or_404(db, item_id)
     total_stock = db.scalar(
         select(func.coalesce(func.sum(StockLevel.quantity), 0)).where(StockLevel.item_id == item_id)
@@ -162,6 +165,7 @@ def patch_item(
     db: DbSession,
     actor=Depends(require_permission("item:manage")),
 ):
+    """FR-ITEM-04/05: update an item; the SKU locks after the first transaction."""
     item = master.update_item(db, request, actor, item_id, payload)
     total = db.scalar(
         select(func.coalesce(func.sum(StockLevel.quantity), 0)).where(StockLevel.item_id == item_id)
@@ -173,4 +177,5 @@ def patch_item(
 def delete_item(
     item_id: int, request: Request, db: DbSession, actor=Depends(require_permission("item:manage"))
 ):
+    """FR-ITEM-06: delete only while never transacted; otherwise deactivate."""
     master.delete_item(db, request, actor, item_id)

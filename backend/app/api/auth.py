@@ -38,6 +38,7 @@ def _bearer_family_claims(request: Request) -> tuple[int, uuid.UUID] | None:
 
 @router.post("/login", response_model=LoginResponse)
 def login(payload: LoginRequest, request: Request, response: Response, db: DbSession):
+    """FR-AUTH-01/05: exchange credentials for tokens; five failures lock the account."""
     result = auth.login(db, request, payload.username, payload.password)
     auth.set_refresh_cookie(
         response, result.pop("refresh_secret"), secure=get_settings().is_production
@@ -52,6 +53,7 @@ def refresh(
     db: DbSession,
     refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE),
 ):
+    """FR-AUTH-03: rotate the refresh cookie; token reuse revokes the session family."""
     if not refresh_token:
         raise Unauthorized("No session cookie")
     result = auth.refresh(db, request, refresh_token)
@@ -68,6 +70,7 @@ def logout(
     db: DbSession,
     refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE),
 ):
+    """FR-AUTH-02: revoke the current session and clear the cookie."""
     claims = _bearer_family_claims(request)
     if not refresh_token and claims is None:
         raise Unauthorized("Nothing to log out")
@@ -83,6 +86,7 @@ def logout(
 
 @router.get("/me", response_model=UserProfile)
 def me(user: CurrentUser):
+    """Profile and permission codes of the authenticated user."""
     return auth.user_profile(user)
 
 
@@ -90,6 +94,7 @@ def me(user: CurrentUser):
 def change_password(
     payload: ChangePasswordRequest, request: Request, user: CurrentUser, db: DbSession
 ):
+    """FR-AUTH-04/08: change your own password; clears the forced-change gate."""
     family: uuid.UUID = request.state.session_id
     result = auth.change_password(
         db, request, user, family, payload.current_password, payload.new_password

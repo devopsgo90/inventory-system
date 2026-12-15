@@ -83,17 +83,25 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phases 0-4 complete. Phase 4 (stock engine) shipped: §4.5 atomic posting
-  flow (validation, idempotency replay, ensure+ordered FOR UPDATE locks,
-  all-short-lines 409, per-day locked counter IN/OUT-YYYYMMDD-NNNN,
-  balance_after per line), void with negative-stock guard and §5.3 card
-  projection (original row + reversing row at voided_at), transactions
-  list/detail with all §6.2 filters, /stock + availability + low +
-  low/count, post/void audit, admin-only reconciliation_drift in
-  /health/ready (T-414).
-- Verified by tests: 99/99 incl. threaded no-oversell (2/6 concurrent
-  outs win exactly), concurrent idempotent key -> one transaction,
-  randomised 120-op ledger reconciliation zero drift.
-- Next: Phase 5 (dashboard & Excel export API).
-  balance consistency, /stock endpoints).
-  rate limiting per T-201+ in TASKS.md).
+- Phases 0-5 complete. Phase 5 (dashboard & export API) shipped:
+  /dashboard summary / movements (zero-filled day series) /
+  recent-transactions / stock-distribution (FR-DASH-01..05);
+  Excel writer service (write-only workbook, frozen bold header, typed
+  number/date/bool cells, aware datetimes normalised to naive UTC,
+  apostrophe prefix on =+-@ strings, Info metadata sheet, EXPORT_MAX_ROWS
+  row cap with a clean 400); exports for items, stock, transactions
+  (one row per line, date range required), low-stock, stock card;
+  GET /audit-logs with user/action/entity/date filters (T-507);
+  OpenAPI exported to docs/api.md via `make docs-api` (M2).
+- Shared reporting queries live in app/services/reporting.py (total-stock
+  subquery, low-stock stmt, stock-card event builder — /items/{id}/
+  stock-card now reuses it).
+- T-509: `make seed-demo` / `make seed-volume` create consistent demo/
+  volume data (chunked inserts under the psycopg 65535-param limit,
+  ledger-mirrored balance_after, negative-safe voids). Timings on
+  5k items / 10k trx / 41k lines: list + dashboard endpoints p95 < 130 ms
+  (NFR-02 target 500 ms); 30-day transaction export ~11 s (openpyxl
+  CPU-bound, under the 60 s nginx proxy_read_timeout).
+- Verified by tests: 122/122 green incl. xlsx reopen-and-verify, formula
+  sanitising, row cap, permission AND-semantics; lint + mypy clean.
+- Next: Phase 6 (frontend foundation) — can also run parallel 3-5 done.

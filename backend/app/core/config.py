@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     refresh_token_ttl_days: int = Field(default=7, ge=1, le=90)
     jwt_algorithm: str = "HS256"
 
+    # Exports (FR-EXP-07)
+    export_max_rows: int = Field(default=100_000, ge=1)
+
     # Bootstrap admin
     bootstrap_admin_username: str = "admin"
     bootstrap_admin_password: str = ""
