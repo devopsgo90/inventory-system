@@ -9,18 +9,39 @@ body {
   color: #1f2329;
 }
 
-.placeholder {
-  max-width: 640px;
-  margin: 18vh auto 0;
-  padding: 32px;
-  background: #fff;
-  border: 1px solid #e0e3e8;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+/* Centred card for login / forced change-password screens. */
+.auth-center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 20% 20%, #e6f4ff 0%, transparent 40%),
+    #f5f6f8;
 }
 
-.placeholder .hint {
+/* RHF ↔ antd field (RhfField.tsx) */
+.rhf-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.rhf-field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.rhf-field__help {
+  display: block;
+  margin-top: 4px;
   color: #6b7280;
-  font-size: 14px;
+  font-size: 12px;
+}
+
+.rhf-field__error {
+  display: block;
+  margin-top: 4px;
+  color: #cf1322;
+  font-size: 12px;
 }

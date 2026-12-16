@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
+
+from app.services.stock import _today_local
 
 pytestmark = pytest.mark.integration
 
@@ -91,7 +92,7 @@ def test_transaction_post_and_void_are_audited(admin_client, scope) -> None:
         "/api/v1/transactions/stock-in",
         json={
             "warehouse_id": wh,
-            "transaction_date": str(date.today()),
+            "transaction_date": str(_today_local()),
             "lines": [{"item_id": item, "quantity": "1"}],
         },
     )

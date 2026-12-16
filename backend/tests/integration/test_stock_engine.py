@@ -5,18 +5,19 @@ from __future__ import annotations
 import random
 import threading
 import uuid
-from datetime import date
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.schemas.transactions import LineIn, TransactionPost
+from app.services.stock import _today_local
 from tests.integration.conftest import auth_header, fresh_user
 
 pytestmark = pytest.mark.integration
 
-TODAY = date.today()
+# See test_dashboard.py: business day follows app_timezone, not UTC.
+TODAY = _today_local()
 
 
 @pytest.fixture()

@@ -1,0 +1,16 @@
+# Build context hygiene (nginx image builds from the repo root).
+# The frontend stage runs `npm ci` inside the container, so host
+# node_modules must never be sent — BuildKit cannot resolve the
+# node_modules/.bin symlinks across the WSL→Windows path boundary.
+.git
+.env
+**/node_modules
+frontend/dist
+backend/.venv
+**/__pycache__
+**/*.py[co]
+docs
+backups
+scratch
+.dockerignore
+**/.dockerignore

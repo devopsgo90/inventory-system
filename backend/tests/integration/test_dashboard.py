@@ -14,9 +14,13 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
+from app.services.stock import _today_local
+
 pytestmark = pytest.mark.integration
 
-TODAY = date.today()
+# "today" must match the app's business day (app_timezone), not the
+# container's UTC date — they diverge between 00:00 and 07:00 WIB.
+TODAY = _today_local()
 
 
 @pytest.fixture()

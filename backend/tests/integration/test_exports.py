@@ -16,9 +16,12 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
+from app.services.stock import _today_local
+
 pytestmark = pytest.mark.integration
 
-TODAY = date.today()
+# See test_dashboard.py: business day follows app_timezone, not UTC.
+TODAY = _today_local()
 
 
 @pytest.fixture()

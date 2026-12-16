@@ -104,4 +104,4 @@ import, host port.
   CPU-bound, under the 60 s nginx proxy_read_timeout).
 - Verified by tests: 122/122 green incl. xlsx reopen-and-verify, formula
   sanitising, row cap, permission AND-semantics; lint + mypy clean.
-- Next: Phase 6 (frontend foundation) — can also run parallel 3-5 done.
+- Next: Phase 7 (frontend features) — build screens on the Phase-6 shell.

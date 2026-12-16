@@ -5,6 +5,53 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-16 — Phase 6: frontend foundation
+- Stack installed and configured (T-601): Ant Design 6, React Router 7,
+  TanStack Query 5, React Hook Form 7 + Zod 4 with @hookform/resolvers 7,
+  Axios; vitest bumped to 5 to clear two critical advisories (tinypool) —
+  npm audit clean. Form fields go through a RhfTextField bridge
+  (useController, controlled): antd v6 removed the Controller export and
+  the uncontrolled `register` spread silently never reached the RHF store
+  in the built bundle — caught by browser smoke, locked down by a
+  LoginPage wiring regression test.
+- OpenAPI → TypeScript pipeline (T-602): scripts/export_openapi.sh dumps
+  docs/openapi.json via app.openapi() (no DB needed); `npm run gen:api`
+  regenerates src/api/generated/schema.d.ts (openapi-typescript, 39 paths).
+  Hand-written api/types.ts adds PagedList + ErrorEnvelope conveniences.
+- API client (T-603, src/api/client.ts): access token in memory only,
+  bearer header with expiry skew, single-flight /auth/refresh on 401 with
+  one replay per request (auth endpoints excluded), onUnauthenticated
+  listener for session teardown, ApiError normalisation (code, status,
+  fieldErrors from VALIDATION_ERROR details, request_id).
+- Auth (T-604): AuthProvider (user, can(), login/logout/change-password,
+  /auth/me bootstrap restores sessions via the cookie refresh), login page
+  and forced change-password flow gated by RequirePasswordChange.
+- Guards and status pages (T-605): RequireAuth (remembers target route),
+  RequirePermission → 403 page, 404 catch-all.
+- Layout (T-606): collapsible light sidebar built from one nav model
+  (src/app/nav.tsx) filtered by permission; top bar with user menu and
+  low-stock badge fed by /stock/low/count every 60 s.
+- Shared pieces for Phase 7: DataTable (T-607 — server pagination,
+  sorting, page/size/sort kept in the URL, TanStack Query with signal
+  cancellation), ItemSelect, QuantityInput, ConfirmDialog, ExportButton
+  (Content-Disposition download), PageHeader (T-608).
+- Error handling and i18n (T-609): global ErrorBoundary, notification
+  bridge (notify.ts + NotifyBridge), QueryCache/MutationCache onError,
+  all UI text in src/lib/locale.ts (id-ID), antd locale id_ID.
+- Routes wired in App.tsx with permission-gated placeholders per module.
+- Tests (T-610): 19 new vitest cases — bearer attach, single-flight
+  refresh across concurrent 401s, replay-once (no loop), session teardown,
+  error envelope mapping, all three guards, and LoginPage submit wiring.
+  Frontend lint, typecheck, build (vendor/antd/data chunks) clean.
+- Backend test hardening: integration suites now derive "today" from
+  app_timezone via _today_local() instead of the container's UTC
+  date.today() — the two diverge between 00:00 and 07:00 WIB and broke
+  2 date-asserting tests in that window (122/122 green after the fix).
+- Live smoke on the compose stack at :8080: login → permission-filtered
+  sidebar + low-stock badge, reload keeps the session via the cookie
+  refresh, logout → /login and deep links bounce back; a wrong password
+  renders the normalised error envelope.
+
 ### 2026-12-15 — Phase 5: dashboard and export API (M2)
 - Dashboard endpoints (dashboard:view): /dashboard/summary cards,
   /dashboard/movements?days=1..90 zero-filled daily in/out series,

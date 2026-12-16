@@ -124,16 +124,16 @@ Milestones
 
 ## Phase 6 — Frontend foundation
 
-- [ ] T-601 (S) Install and configure Ant Design, React Router, TanStack Query, React Hook Form, Zod, Axios
-- [ ] T-602 (S) Generate TypeScript API types from OpenAPI; script to regenerate
-- [ ] T-603 (M) API client: bearer header, single-flight refresh, error normalisation
-- [ ] T-604 (M) AuthProvider, login page, forced change-password page, logout
-- [ ] T-605 (S) Route guards: authenticated, permission-based; 403 and 404 pages
-- [ ] T-606 (M) App layout: sidebar filtered by permission, top bar, user menu, low-stock badge
-- [ ] T-607 (M) Shared `DataTable` with server pagination, sorting, and URL-synced filters
-- [ ] T-608 (S) Shared components: `ItemSelect`, `QuantityInput`, `ConfirmDialog`, `ExportButton`, `PageHeader`
-- [ ] T-609 (S) Global error boundary and notification handling; locale file for UI text
-- [ ] T-610 (M) Unit tests for API client refresh logic and guards
+- [x] T-601 (S) Install and configure Ant Design, React Router, TanStack Query, React Hook Form, Zod, Axios
+- [x] T-602 (S) Generate TypeScript API types from OpenAPI; script to regenerate
+- [x] T-603 (M) API client: bearer header, single-flight refresh, error normalisation
+- [x] T-604 (M) AuthProvider, login page, forced change-password page, logout
+- [x] T-605 (S) Route guards: authenticated, permission-based; 403 and 404 pages
+- [x] T-606 (M) App layout: sidebar filtered by permission, top bar, user menu, low-stock badge
+- [x] T-607 (M) Shared `DataTable` with server pagination, sorting, and URL-synced filters
+- [x] T-608 (S) Shared components: `ItemSelect`, `QuantityInput`, `ConfirmDialog`, `ExportButton`, `PageHeader`
+- [x] T-609 (S) Global error boundary and notification handling; locale file for UI text
+- [x] T-610 (M) Unit tests for API client refresh logic and guards
 
 ## Phase 7 — Frontend features
 
