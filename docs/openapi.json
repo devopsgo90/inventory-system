@@ -144,16 +144,20 @@
       "AvailabilityOut": {
         "properties": {
           "item_id": {
-            "title": "Item Id"
+            "title": "Item Id",
+            "type": "integer"
           },
           "quantity": {
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "unit": {
-            "title": "Unit"
+            "title": "Unit",
+            "type": "string"
           },
           "warehouse_id": {
-            "title": "Warehouse Id"
+            "title": "Warehouse Id",
+            "type": "integer"
           }
         },
         "required": [
@@ -360,22 +364,28 @@
         "description": "FR-DASH-01 summary cards.",
         "properties": {
           "active_items": {
-            "title": "Active Items"
+            "title": "Active Items",
+            "type": "integer"
           },
           "low_stock_items": {
-            "title": "Low Stock Items"
+            "title": "Low Stock Items",
+            "type": "integer"
           },
           "out_of_stock_items": {
-            "title": "Out Of Stock Items"
+            "title": "Out Of Stock Items",
+            "type": "integer"
           },
           "transactions_today_in": {
-            "title": "Transactions Today In"
+            "title": "Transactions Today In",
+            "type": "integer"
           },
           "transactions_today_out": {
-            "title": "Transactions Today Out"
+            "title": "Transactions Today Out",
+            "type": "integer"
           },
           "warehouses": {
-            "title": "Warehouses"
+            "title": "Warehouses",
+            "type": "integer"
           }
         },
         "required": [
@@ -392,16 +402,20 @@
       "DistributionRow": {
         "properties": {
           "id": {
-            "title": "Id"
+            "title": "Id",
+            "type": "integer"
           },
           "item_count": {
-            "title": "Item Count"
+            "title": "Item Count",
+            "type": "integer"
           },
           "name": {
-            "title": "Name"
+            "title": "Name",
+            "type": "string"
           },
           "total_quantity": {
-            "title": "Total Quantity"
+            "title": "Total Quantity",
+            "type": "string"
           }
         },
         "required": [
@@ -869,28 +883,43 @@
       "LineOut": {
         "properties": {
           "balance_after": {
-            "title": "Balance After"
+            "title": "Balance After",
+            "type": "string"
           },
           "item_id": {
-            "title": "Item Id"
+            "title": "Item Id",
+            "type": "integer"
           },
           "item_name": {
-            "title": "Item Name"
+            "title": "Item Name",
+            "type": "string"
           },
           "line_no": {
-            "title": "Line No"
+            "title": "Line No",
+            "type": "integer"
           },
           "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Notes"
           },
           "quantity": {
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "sku": {
-            "title": "Sku"
+            "title": "Sku",
+            "type": "string"
           },
           "unit": {
-            "title": "Unit"
+            "title": "Unit",
+            "type": "string"
           }
         },
         "required": [
@@ -1008,28 +1037,36 @@
       "LowStockRow": {
         "properties": {
           "category_name": {
-            "title": "Category Name"
+            "title": "Category Name",
+            "type": "string"
           },
           "item_id": {
-            "title": "Item Id"
+            "title": "Item Id",
+            "type": "integer"
           },
           "item_name": {
-            "title": "Item Name"
+            "title": "Item Name",
+            "type": "string"
           },
           "min_stock": {
-            "title": "Min Stock"
+            "title": "Min Stock",
+            "type": "string"
           },
           "shortage": {
-            "title": "Shortage"
+            "title": "Shortage",
+            "type": "string"
           },
           "sku": {
-            "title": "Sku"
+            "title": "Sku",
+            "type": "string"
           },
           "total_stock": {
-            "title": "Total Stock"
+            "title": "Total Stock",
+            "type": "string"
           },
           "unit": {
-            "title": "Unit"
+            "title": "Unit",
+            "type": "string"
           }
         },
         "required": [
@@ -1049,19 +1086,25 @@
         "description": "One point of the 30-day in/out chart (FR-DASH-02).",
         "properties": {
           "date": {
-            "title": "Date"
+            "format": "date",
+            "title": "Date",
+            "type": "string"
           },
           "quantity_in": {
-            "title": "Quantity In"
+            "title": "Quantity In",
+            "type": "string"
           },
           "quantity_out": {
-            "title": "Quantity Out"
+            "title": "Quantity Out",
+            "type": "string"
           },
           "transactions_in": {
-            "title": "Transactions In"
+            "title": "Transactions In",
+            "type": "integer"
           },
           "transactions_out": {
-            "title": "Transactions Out"
+            "title": "Transactions Out",
+            "type": "integer"
           }
         },
         "required": [
@@ -1126,16 +1169,25 @@
       "MovementsOut": {
         "properties": {
           "date_from": {
-            "title": "Date From"
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
           },
           "date_to": {
-            "title": "Date To"
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
           },
           "days": {
-            "title": "Days"
+            "title": "Days",
+            "type": "integer"
           },
           "points": {
-            "title": "Points"
+            "items": {
+              "$ref": "#/components/schemas/MovementDay"
+            },
+            "title": "Points",
+            "type": "array"
           }
         },
         "required": [
@@ -1168,46 +1220,90 @@
       "RecentTransaction": {
         "properties": {
           "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Counterparty"
           },
           "created_at": {
-            "title": "Created At"
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "created_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Created By"
           },
           "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Created By Name"
           },
           "id": {
-            "title": "Id"
+            "title": "Id",
+            "type": "integer"
           },
           "line_count": {
-            "title": "Line Count"
+            "title": "Line Count",
+            "type": "integer"
           },
           "reference_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reference No"
           },
           "status": {
-            "title": "Status"
+            "title": "Status",
+            "type": "string"
           },
           "total_quantity": {
-            "title": "Total Quantity"
+            "title": "Total Quantity",
+            "type": "string"
           },
           "transaction_date": {
-            "title": "Transaction Date"
+            "format": "date",
+            "title": "Transaction Date",
+            "type": "string"
           },
           "transaction_no": {
-            "title": "Transaction No"
+            "title": "Transaction No",
+            "type": "string"
           },
           "type": {
-            "title": "Type"
+            "title": "Type",
+            "type": "string"
           },
           "warehouse_id": {
-            "title": "Warehouse Id"
+            "title": "Warehouse Id",
+            "type": "integer"
           },
           "warehouse_name": {
-            "title": "Warehouse Name"
+            "title": "Warehouse Name",
+            "type": "string"
           }
         },
         "required": [
@@ -1232,7 +1328,11 @@
       "RecentTransactionsOut": {
         "properties": {
           "items": {
-            "title": "Items"
+            "items": {
+              "$ref": "#/components/schemas/RecentTransaction"
+            },
+            "title": "Items",
+            "type": "array"
           }
         },
         "required": [
@@ -1420,16 +1520,23 @@
       "StockCardOut": {
         "properties": {
           "balance": {
-            "title": "Balance"
+            "title": "Balance",
+            "type": "string"
           },
           "item_id": {
-            "title": "Item Id"
+            "title": "Item Id",
+            "type": "integer"
           },
           "movements": {
-            "title": "Movements"
+            "items": {
+              "$ref": "#/components/schemas/StockCardRow"
+            },
+            "title": "Movements",
+            "type": "array"
           },
           "sku": {
-            "title": "Sku"
+            "title": "Sku",
+            "type": "string"
           }
         },
         "required": [
@@ -1444,43 +1551,86 @@
       "StockCardRow": {
         "properties": {
           "balance": {
-            "title": "Balance"
+            "title": "Balance",
+            "type": "string"
           },
           "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Counterparty"
           },
           "effective_date": {
-            "title": "Effective Date"
+            "format": "date",
+            "title": "Effective Date",
+            "type": "string"
           },
           "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Notes"
           },
           "quantity": {
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "reference_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reference No"
           },
           "status": {
-            "title": "Status"
+            "title": "Status",
+            "type": "string"
           },
           "transaction_id": {
-            "title": "Transaction Id"
+            "title": "Transaction Id",
+            "type": "integer"
           },
           "transaction_no": {
-            "title": "Transaction No"
+            "title": "Transaction No",
+            "type": "string"
           },
           "type": {
-            "title": "Type"
+            "title": "Type",
+            "type": "string"
           },
           "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Voided At"
           },
           "warehouse_id": {
-            "title": "Warehouse Id"
+            "title": "Warehouse Id",
+            "type": "integer"
           },
           "warehouse_name": {
-            "title": "Warehouse Name"
+            "title": "Warehouse Name",
+            "type": "string"
           }
         },
         "required": [
@@ -1504,10 +1654,18 @@
       "StockDistributionOut": {
         "properties": {
           "by_category": {
-            "title": "By Category"
+            "items": {
+              "$ref": "#/components/schemas/DistributionRow"
+            },
+            "title": "By Category",
+            "type": "array"
           },
           "by_warehouse": {
-            "title": "By Warehouse"
+            "items": {
+              "$ref": "#/components/schemas/DistributionRow"
+            },
+            "title": "By Warehouse",
+            "type": "array"
           }
         },
         "required": [
@@ -1551,28 +1709,36 @@
       "StockRow": {
         "properties": {
           "item_id": {
-            "title": "Item Id"
+            "title": "Item Id",
+            "type": "integer"
           },
           "item_name": {
-            "title": "Item Name"
+            "title": "Item Name",
+            "type": "string"
           },
           "min_stock": {
-            "title": "Min Stock"
+            "title": "Min Stock",
+            "type": "string"
           },
           "quantity": {
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "sku": {
-            "title": "Sku"
+            "title": "Sku",
+            "type": "string"
           },
           "unit": {
-            "title": "Unit"
+            "title": "Unit",
+            "type": "string"
           },
           "warehouse_id": {
-            "title": "Warehouse Id"
+            "title": "Warehouse Id",
+            "type": "integer"
           },
           "warehouse_name": {
-            "title": "Warehouse Name"
+            "title": "Warehouse Name",
+            "type": "string"
           }
         },
         "required": [
@@ -1645,55 +1811,127 @@
       "TransactionOut": {
         "properties": {
           "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Counterparty"
           },
           "created_at": {
-            "title": "Created At"
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "created_by": {
-            "title": "Created By"
+            "title": "Created By",
+            "type": "integer"
           },
           "id": {
-            "title": "Id"
+            "title": "Id",
+            "type": "integer"
           },
           "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Idempotency Key"
           },
           "lines": {
-            "title": "Lines"
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
           },
           "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Notes"
           },
           "reference_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reference No"
           },
           "status": {
-            "title": "Status"
+            "title": "Status",
+            "type": "string"
           },
           "transaction_date": {
-            "title": "Transaction Date"
+            "format": "date",
+            "title": "Transaction Date",
+            "type": "string"
           },
           "transaction_no": {
-            "title": "Transaction No"
+            "title": "Transaction No",
+            "type": "string"
           },
           "type": {
-            "title": "Type"
+            "title": "Type",
+            "type": "string"
           },
           "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Void Reason"
           },
           "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Voided At"
           },
           "voided_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Voided By"
           },
           "warehouse_id": {
-            "title": "Warehouse Id"
+            "title": "Warehouse Id",
+            "type": "integer"
           },
           "warehouse_name": {
-            "title": "Warehouse Name"
+            "title": "Warehouse Name",
+            "type": "string"
           }
         },
         "required": [

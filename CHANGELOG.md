@@ -5,6 +5,65 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-16 — Phase 7: frontend feature screens (T-701..T-717)
+- Master data screens (T-701, T-702): Categories and Warehouses —
+  DataTable + create/edit modal (RHF + Zod mirroring server patterns),
+  deactivate/activate (FR-CAT-02, FR-WH-02), delete with 409→"deactivate
+  instead" guard (FR-CAT-03, FR-WH-03); warehouse detail shows that
+  warehouse's stock grid + scoped export (FR-WH-04).
+- Items (T-703..T-705): list with search (SKU/name/barcode), category/
+  active/low-stock filters synced to the URL, export honouring filters
+  (FR-ITEM-02, FR-EXP-01); create/edit form with server field-error
+  mapping incl. the SKU-locked hint (FR-ITEM-01/06); detail shows stock
+  per warehouse, recent movements and a stock-card tab with date/
+  warehouse filters and stock-card export (FR-ITEM-03, FR-HIST-03,
+  FR-EXP-05), plus deactivate/delete actions (FR-ITEM-04/05).
+- Stock forms (T-706, T-707): shared StockFormPage — header + line grid
+  reusing ItemSelect/QuantityInput, idempotency key minted once per form
+  session and replayed on retry (FR-TRX-09), future dates blocked
+  (FR-TRX-06), duplicate/incomplete-line checks (FR-TRX-05); OUT shows
+  live availability per line and maps INSUFFICIENT_STOCK details to an
+  alert naming item + available qty (FR-TRX-04, FR-TRX-10).
+- History (T-708, T-709): transaction list with type/warehouse/status/
+  date-range/search URL filters, export disabled without a date range
+  (FR-HIST-01, FR-EXP-03); detail with lines, void info, and the
+  reason-mandatory void dialog (FR-TRX-08).
+- Stock screens (T-710, T-711): current-stock grid with filters/export
+  (FR-EXP-02); low-stock screen with shortage column (sortable) and
+  category filter (FR-ALERT-02/04); badge count invalidates after every
+  post/void (FR-ALERT-03).
+- Dashboard (T-712): summary cards, 30-day in/out chart, latest-10
+  transactions, top-10 low-stock and warehouse/category distribution
+  bars — hand-rolled SVG (no chart dependency) (FR-DASH-01..05).
+- Admin (T-713..T-716): users table with create/edit drawer, reset
+  password, activate/deactivate (self-edit guarded); roles list + 16-code
+  permission matrix (Admin immutable, system hint); audit browser with
+  user/action/entity/date filters and JSON changes popover (FR-AUD-02);
+  profile page with own permissions and change-password form.
+- Backend contract fixes found by wiring screens: _Ser models emitted
+  untyped JSON-schema properties (a "*" field_serializer erases types) —
+  __get_pydantic_json_schema__ now restores string/integer/date/array/
+  $ref types so openapi-typescript produces real types (0 unknown
+  response fields; docs/openapi.json, schema.d.ts, docs/api.md
+  regenerated). /stock/low gained total_stock/shortage sort aliases.
+- Tests (T-717): 5 new vitest cases — Stock Out form posts
+  Idempotency-Key + fixed-point quantities, reuses the same key across
+  retries, renders the per-line shortage alert, blocks incomplete
+  header; ItemsPage hides create/export/edit affordances for view-only
+  users and shows them when granted. Full suite 24/24 (3× consecutive
+  runs), frontend lint/typecheck/build clean; backend 122/122 with
+  ruff/format/mypy clean.
+- Live smoke on the rebuilt stack (:8080, volume data set): dashboard
+  cards 4.911/8/393/93 + SVG chart + distribution bars render; items
+  list→detail→stock-card tab; stock-out over-issue blocked with
+  "Tersedia: 0" alert (FR-TRX-04/10); real stock-in posted as
+  IN-20261216-0001 → auto-redirect to detail → void via reason dialog
+  → status Dibatalkan with reason/timestamp; transactions/stock/
+  low-stock/categories/warehouses/users/roles/audit/profile all render
+  with server data; audit log captured the smoke's own post+void.
+  nginx/Dockerfile npm ci hardened with cache mount + retry flags after
+  registry ECONNRESET broke two image builds.
+
 ### 2026-12-16 — Phase 6: frontend foundation
 - Stack installed and configured (T-601): Ant Design 6, React Router 7,
   TanStack Query 5, React Hook Form 7 + Zod 4 with @hookform/resolvers 7,

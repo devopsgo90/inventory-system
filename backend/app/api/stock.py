@@ -145,6 +145,8 @@ def low_stock(
         "item_name": Item.name,
         "min_stock": Item.min_stock,
         "total": func.coalesce(_total_stock.c.total, 0),
+        "total_stock": func.coalesce(_total_stock.c.total, 0),
+        "shortage": Item.min_stock - func.coalesce(_total_stock.c.total, 0),
     }
     col = colmap.get(key, Item.sku)
     stmt = stmt.order_by(col.desc() if desc else col.asc())

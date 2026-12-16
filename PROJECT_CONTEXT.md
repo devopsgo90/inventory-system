@@ -83,7 +83,14 @@ cost tracking, transfer document, stock adjustment, custom roles, Excel
 import, host port.
 
 ## Current Status
-- Phases 0-5 complete. Phase 5 (dashboard & export API) shipped:
+- Phases 0-6 complete. Phase 7 (frontend features) shipped on the
+  Phase-6 shell: all module routes from REQUIREMENTS §7 are real screens
+  (categories, warehouses+detail, items list/form/detail with stock-card
+  tab, stock in/out forms with idempotency + availability, transaction
+  history/detail + void, current stock, low stock, dashboard with SVG
+  charts, users, roles matrix, audit, profile). Backend OpenAPI types
+  were fixed for the _Ser models (0 unknown fields in generated TS).
+- Phase 5 (dashboard & export API) shipped:
   /dashboard summary / movements (zero-filled day series) /
   recent-transactions / stock-distribution (FR-DASH-01..05);
   Excel writer service (write-only workbook, frozen bold header, typed
@@ -104,4 +111,5 @@ import, host port.
   CPU-bound, under the 60 s nginx proxy_read_timeout).
 - Verified by tests: 122/122 green incl. xlsx reopen-and-verify, formula
   sanitising, row cap, permission AND-semantics; lint + mypy clean.
-- Next: Phase 7 (frontend features) — build screens on the Phase-6 shell.
+- Next: Phase 8 (hardening & release) — Playwright E2E suite over the
+  now-complete UI, security/dependency review, backup scripts (M4).

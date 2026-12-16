@@ -7,7 +7,6 @@ import { App as AntApp, ConfigProvider } from "antd";
 import idID from "antd/locale/id_ID";
 import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { PlaceholderPage } from "./components/PageHeader";
 import AppLayout from "./app/AppLayout";
 import { ErrorBoundary } from "./app/ErrorBoundary";
 import { RequireAuth, RequirePasswordChange, RequirePermission } from "./app/guards";
@@ -18,7 +17,20 @@ import { AuthProvider } from "./features/auth/AuthProvider";
 import { useAuth } from "./features/auth/authContext";
 import ChangePasswordPage from "./features/auth/ChangePasswordPage";
 import LoginPage from "./features/auth/LoginPage";
-import { t } from "./lib/locale";
+import AuditPage from "./features/audit/AuditPage";
+import CategoriesPage from "./features/categories/CategoriesPage";
+import DashboardPage from "./features/dashboard/DashboardPage";
+import ItemDetailPage from "./features/items/ItemDetailPage";
+import ItemFormPage from "./features/items/ItemFormPage";
+import ItemsPage from "./features/items/ItemsPage";
+import ProfilePage from "./features/profile/ProfilePage";
+import RolesPage from "./features/roles/RolesPage";
+import { CurrentStockPage, LowStockPage } from "./features/stock/StockPages";
+import StockFormPage from "./features/transactions/StockFormPage";
+import TransactionDetailPage from "./features/transactions/TransactionDetailPage";
+import TransactionsPage from "./features/transactions/TransactionsPage";
+import UsersPage from "./features/users/UsersPage";
+import WarehousesPage, { WarehouseDetailPage } from "./features/warehouses/WarehousesPage";
 
 function LoginPageRoute() {
   const { status } = useAuth();
@@ -35,57 +47,46 @@ function AppRoutes() {
         <Route element={<RequirePasswordChange />}>
           <Route element={<AppLayout />}>
             <Route element={<RequirePermission code="dashboard:view" />}>
-              <Route index element={<PlaceholderPage title={t.nav.dashboard} />} />
+              <Route index element={<DashboardPage />} />
             </Route>
             <Route element={<RequirePermission code="item:view" />}>
-              <Route path="items" element={<PlaceholderPage title={t.nav.items} />} />
+              <Route path="items" element={<ItemsPage />} />
+              <Route path="items/:id" element={<ItemDetailPage />} />
+            </Route>
+            <Route element={<RequirePermission code="item:manage" />}>
+              <Route path="items/new" element={<ItemFormPage />} />
+              <Route path="items/:id/edit" element={<ItemFormPage />} />
             </Route>
             <Route element={<RequirePermission code="category:view" />}>
-              <Route
-                path="categories"
-                element={<PlaceholderPage title={t.nav.categories} />}
-              />
+              <Route path="categories" element={<CategoriesPage />} />
             </Route>
             <Route element={<RequirePermission code="warehouse:view" />}>
-              <Route
-                path="warehouses"
-                element={<PlaceholderPage title={t.nav.warehouses} />}
-              />
+              <Route path="warehouses" element={<WarehousesPage />} />
+              <Route path="warehouses/:id" element={<WarehouseDetailPage />} />
             </Route>
             <Route element={<RequirePermission code="stock:view" />}>
-              <Route path="stock" element={<PlaceholderPage title={t.nav.stock} />} />
-              <Route
-                path="alerts/low-stock"
-                element={<PlaceholderPage title={t.nav.lowStock} />}
-              />
+              <Route path="stock" element={<CurrentStockPage />} />
+              <Route path="alerts/low-stock" element={<LowStockPage />} />
             </Route>
             <Route element={<RequirePermission code="stock_in:create" />}>
-              <Route
-                path="stock-in/new"
-                element={<PlaceholderPage title={t.nav.stockIn} />}
-              />
+              <Route path="stock-in/new" element={<StockFormPage kind="in" />} />
             </Route>
             <Route element={<RequirePermission code="stock_out:create" />}>
-              <Route
-                path="stock-out/new"
-                element={<PlaceholderPage title={t.nav.stockOut} />}
-              />
+              <Route path="stock-out/new" element={<StockFormPage kind="out" />} />
             </Route>
             <Route element={<RequirePermission code="transaction:view" />}>
-              <Route
-                path="transactions"
-                element={<PlaceholderPage title={t.nav.transactions} />}
-              />
+              <Route path="transactions" element={<TransactionsPage />} />
+              <Route path="transactions/:id" element={<TransactionDetailPage />} />
             </Route>
-            <Route path="profile" element={<PlaceholderPage title={t.nav.profile} />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route element={<RequirePermission code="user:manage" />}>
-              <Route path="users" element={<PlaceholderPage title={t.nav.users} />} />
+              <Route path="users" element={<UsersPage />} />
             </Route>
             <Route element={<RequirePermission code="role:manage" />}>
-              <Route path="roles" element={<PlaceholderPage title={t.nav.roles} />} />
+              <Route path="roles" element={<RolesPage />} />
             </Route>
             <Route element={<RequirePermission code="audit:view" />}>
-              <Route path="audit" element={<PlaceholderPage title={t.nav.audit} />} />
+              <Route path="audit" element={<AuditPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

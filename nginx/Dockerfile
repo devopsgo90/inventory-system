@@ -4,7 +4,14 @@
 FROM node:22-alpine AS frontend-build
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Registry on this host intermittently resets connections (ECONNRESET)
+# under npm's default parallel fetch load. npm's own retry budget plus a
+# shared download cache mount (progress survives a failed RUN) and fewer
+# sockets keep the layer buildable; the host .npm cache is NOT copied in
+# because the context crosses the WSL→Windows boundary.
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund --fetch-timeout=300000 --fetch-retries=8 \
+        --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=120000 --maxsockets=4
 COPY frontend/ ./
 RUN npm run build
 

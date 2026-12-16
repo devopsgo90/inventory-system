@@ -16,6 +16,9 @@ import { t } from "../lib/locale";
 
 export type FilterValue = string | number | boolean | undefined;
 
+/** Column list type alias kept next to DataTable for feature pages. */
+export type DataTableColumns<T> = ColumnsType<T>;
+
 export interface DataTableProps<T extends object> {
   /** List endpoint under /api/v1, e.g. "/items". */
   endpoint: string;

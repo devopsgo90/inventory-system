@@ -726,10 +726,10 @@ Response `200` (application/json): `StockCardOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `sku` | `` | required |
-| `balance` | `` | required |
-| `movements` | `` | required |
+| `item_id` | `int` | required |
+| `sku` | `string` | required |
+| `balance` | `string` | required |
+| `movements` | `array[StockCardRow]` | required |
 Response `422` (application/json): `HTTPValidationError`
 
 ## Transactions
@@ -789,23 +789,23 @@ Response `200` (application/json): `TransactionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `transaction_date` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `notes` | `` | required |
-| `idempotency_key` | `` | — |
-| `created_by` | `` | required |
-| `created_at` | `` | required |
-| `voided_by` | `` | — |
-| `voided_at` | `` | — |
-| `void_reason` | `` | — |
-| `lines` | `` | — |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `notes` | `string` | required |
+| `idempotency_key` | `string` | — |
+| `created_by` | `int` | required |
+| `created_at` | `string(date-time)` | required |
+| `voided_by` | `int` | — |
+| `voided_at` | `string(date-time)` | — |
+| `void_reason` | `string` | — |
+| `lines` | `array[LineOut]` | — |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `POST /api/v1/transactions/stock-out` — Stock Out
@@ -833,23 +833,23 @@ Response `200` (application/json): `TransactionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `transaction_date` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `notes` | `` | required |
-| `idempotency_key` | `` | — |
-| `created_by` | `` | required |
-| `created_at` | `` | required |
-| `voided_by` | `` | — |
-| `voided_at` | `` | — |
-| `void_reason` | `` | — |
-| `lines` | `` | — |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `notes` | `string` | required |
+| `idempotency_key` | `string` | — |
+| `created_by` | `int` | required |
+| `created_at` | `string(date-time)` | required |
+| `voided_by` | `int` | — |
+| `voided_at` | `string(date-time)` | — |
+| `void_reason` | `string` | — |
+| `lines` | `array[LineOut]` | — |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `GET /api/v1/transactions/{trx_id}` — Transaction Detail
@@ -866,23 +866,23 @@ Response `200` (application/json): `TransactionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `transaction_date` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `notes` | `` | required |
-| `idempotency_key` | `` | — |
-| `created_by` | `` | required |
-| `created_at` | `` | required |
-| `voided_by` | `` | — |
-| `voided_at` | `` | — |
-| `void_reason` | `` | — |
-| `lines` | `` | — |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `notes` | `string` | required |
+| `idempotency_key` | `string` | — |
+| `created_by` | `int` | required |
+| `created_at` | `string(date-time)` | required |
+| `voided_by` | `int` | — |
+| `voided_at` | `string(date-time)` | — |
+| `void_reason` | `string` | — |
+| `lines` | `array[LineOut]` | — |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `POST /api/v1/transactions/{trx_id}/void` — Void Transaction
@@ -905,23 +905,23 @@ Response `200` (application/json): `TransactionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `transaction_date` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `notes` | `` | required |
-| `idempotency_key` | `` | — |
-| `created_by` | `` | required |
-| `created_at` | `` | required |
-| `voided_by` | `` | — |
-| `voided_at` | `` | — |
-| `void_reason` | `` | — |
-| `lines` | `` | — |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `notes` | `string` | required |
+| `idempotency_key` | `string` | — |
+| `created_by` | `int` | required |
+| `created_at` | `string(date-time)` | required |
+| `voided_by` | `int` | — |
+| `voided_at` | `string(date-time)` | — |
+| `void_reason` | `string` | — |
+| `lines` | `array[LineOut]` | — |
 Response `422` (application/json): `HTTPValidationError`
 
 ## Stock
@@ -966,10 +966,10 @@ Response `200` (application/json): `AvailabilityOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `warehouse_id` | `` | required |
-| `quantity` | `` | required |
-| `unit` | `` | required |
+| `item_id` | `int` | required |
+| `warehouse_id` | `int` | required |
+| `quantity` | `string` | required |
+| `unit` | `string` | required |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `GET /api/v1/stock/low` — Low Stock
@@ -1024,10 +1024,10 @@ Response `200` (application/json): `MovementsOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `days` | `` | required |
-| `date_from` | `` | required |
-| `date_to` | `` | required |
-| `points` | `` | required |
+| `days` | `int` | required |
+| `date_from` | `string(date)` | required |
+| `date_to` | `string(date)` | required |
+| `points` | `array[MovementDay]` | required |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `GET /api/v1/dashboard/recent-transactions` — Recent Transactions
@@ -1040,7 +1040,7 @@ Response `200` (application/json): `RecentTransactionsOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `items` | `` | required |
+| `items` | `array[RecentTransaction]` | required |
 
 ### `GET /api/v1/dashboard/stock-distribution` — Stock Distribution
 
@@ -1052,8 +1052,8 @@ Response `200` (application/json): `StockDistributionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `by_warehouse` | `` | required |
-| `by_category` | `` | required |
+| `by_warehouse` | `array[DistributionRow]` | required |
+| `by_category` | `array[DistributionRow]` | required |
 
 ### `GET /api/v1/dashboard/summary` — Summary
 
@@ -1065,12 +1065,12 @@ Response `200` (application/json): `DashboardSummary`
 
 | Field | Type | Notes |
 |---|---|---|
-| `active_items` | `` | required |
-| `warehouses` | `` | required |
-| `low_stock_items` | `` | required |
-| `out_of_stock_items` | `` | required |
-| `transactions_today_in` | `` | required |
-| `transactions_today_out` | `` | required |
+| `active_items` | `int` | required |
+| `warehouses` | `int` | required |
+| `low_stock_items` | `int` | required |
+| `out_of_stock_items` | `int` | required |
+| `transactions_today_in` | `int` | required |
+| `transactions_today_out` | `int` | required |
 
 ## Exports
 
@@ -1211,10 +1211,10 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `warehouse_id` | `` | required |
-| `quantity` | `` | required |
-| `unit` | `` | required |
+| `item_id` | `int` | required |
+| `warehouse_id` | `int` | required |
+| `quantity` | `string` | required |
+| `unit` | `string` | required |
 
 ### `CategoryBrief`
 
@@ -1269,21 +1269,21 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `active_items` | `` | required |
-| `warehouses` | `` | required |
-| `low_stock_items` | `` | required |
-| `out_of_stock_items` | `` | required |
-| `transactions_today_in` | `` | required |
-| `transactions_today_out` | `` | required |
+| `active_items` | `int` | required |
+| `warehouses` | `int` | required |
+| `low_stock_items` | `int` | required |
+| `out_of_stock_items` | `int` | required |
+| `transactions_today_in` | `int` | required |
+| `transactions_today_out` | `int` | required |
 
 ### `DistributionRow`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `name` | `` | required |
-| `total_quantity` | `` | required |
-| `item_count` | `` | required |
+| `id` | `int` | required |
+| `name` | `string` | required |
+| `total_quantity` | `string` | required |
+| `item_count` | `int` | required |
 
 ### `HTTPValidationError`
 
@@ -1369,14 +1369,14 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `line_no` | `` | required |
-| `item_id` | `` | required |
-| `sku` | `` | required |
-| `item_name` | `` | required |
-| `unit` | `` | required |
-| `quantity` | `` | required |
-| `balance_after` | `` | required |
-| `notes` | `` | required |
+| `line_no` | `int` | required |
+| `item_id` | `int` | required |
+| `sku` | `string` | required |
+| `item_name` | `string` | required |
+| `unit` | `string` | required |
+| `quantity` | `string` | required |
+| `balance_after` | `string` | required |
+| `notes` | `string` | required |
 
 ### `LoginRequest`
 
@@ -1414,24 +1414,24 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `sku` | `` | required |
-| `item_name` | `` | required |
-| `unit` | `` | required |
-| `category_name` | `` | required |
-| `min_stock` | `` | required |
-| `total_stock` | `` | required |
-| `shortage` | `` | required |
+| `item_id` | `int` | required |
+| `sku` | `string` | required |
+| `item_name` | `string` | required |
+| `unit` | `string` | required |
+| `category_name` | `string` | required |
+| `min_stock` | `string` | required |
+| `total_stock` | `string` | required |
+| `shortage` | `string` | required |
 
 ### `MovementDay`
 
 | Field | Type | Notes |
 |---|---|---|
-| `date` | `` | required |
-| `quantity_in` | `` | required |
-| `quantity_out` | `` | required |
-| `transactions_in` | `` | required |
-| `transactions_out` | `` | required |
+| `date` | `string(date)` | required |
+| `quantity_in` | `string` | required |
+| `quantity_out` | `string` | required |
+| `transactions_in` | `int` | required |
+| `transactions_out` | `int` | required |
 
 ### `MovementOut`
 
@@ -1450,10 +1450,10 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `days` | `` | required |
-| `date_from` | `` | required |
-| `date_to` | `` | required |
-| `points` | `` | required |
+| `days` | `int` | required |
+| `date_from` | `string(date)` | required |
+| `date_to` | `string(date)` | required |
+| `points` | `array[MovementDay]` | required |
 
 ### `PermissionOut`
 
@@ -1466,26 +1466,26 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `transaction_date` | `` | required |
-| `created_at` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `created_by` | `` | required |
-| `created_by_name` | `` | required |
-| `line_count` | `` | required |
-| `total_quantity` | `` | required |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `created_at` | `string(date-time)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `created_by` | `int` | required |
+| `created_by_name` | `string` | required |
+| `line_count` | `int` | required |
+| `total_quantity` | `string` | required |
 
 ### `RecentTransactionsOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `items` | `` | required |
+| `items` | `array[RecentTransaction]` | required |
 
 ### `ResetPasswordRequest`
 
@@ -1536,35 +1536,35 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `sku` | `` | required |
-| `balance` | `` | required |
-| `movements` | `` | required |
+| `item_id` | `int` | required |
+| `sku` | `string` | required |
+| `balance` | `string` | required |
+| `movements` | `array[StockCardRow]` | required |
 
 ### `StockCardRow`
 
 | Field | Type | Notes |
 |---|---|---|
-| `transaction_id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `effective_date` | `` | required |
-| `quantity` | `` | required |
-| `balance` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `voided_at` | `` | required |
-| `notes` | `` | required |
+| `transaction_id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `effective_date` | `string(date)` | required |
+| `quantity` | `string` | required |
+| `balance` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `voided_at` | `string(date-time)` | required |
+| `notes` | `string` | required |
 
 ### `StockDistributionOut`
 
 | Field | Type | Notes |
 |---|---|---|
-| `by_warehouse` | `` | required |
-| `by_category` | `` | required |
+| `by_warehouse` | `array[DistributionRow]` | required |
+| `by_category` | `array[DistributionRow]` | required |
 
 ### `StockList`
 
@@ -1579,14 +1579,14 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `item_id` | `` | required |
-| `sku` | `` | required |
-| `item_name` | `` | required |
-| `unit` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `quantity` | `` | required |
-| `min_stock` | `` | required |
+| `item_id` | `int` | required |
+| `sku` | `string` | required |
+| `item_name` | `string` | required |
+| `unit` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `quantity` | `string` | required |
+| `min_stock` | `string` | required |
 
 ### `TokenResponse`
 
@@ -1609,23 +1609,23 @@ Response `422` (application/json): `HTTPValidationError`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `` | required |
-| `transaction_no` | `` | required |
-| `type` | `` | required |
-| `status` | `` | required |
-| `warehouse_id` | `` | required |
-| `warehouse_name` | `` | required |
-| `transaction_date` | `` | required |
-| `reference_no` | `` | required |
-| `counterparty` | `` | required |
-| `notes` | `` | required |
-| `idempotency_key` | `` | — |
-| `created_by` | `` | required |
-| `created_at` | `` | required |
-| `voided_by` | `` | — |
-| `voided_at` | `` | — |
-| `void_reason` | `` | — |
-| `lines` | `` | — |
+| `id` | `int` | required |
+| `transaction_no` | `string` | required |
+| `type` | `string` | required |
+| `status` | `string` | required |
+| `warehouse_id` | `int` | required |
+| `warehouse_name` | `string` | required |
+| `transaction_date` | `string(date)` | required |
+| `reference_no` | `string` | required |
+| `counterparty` | `string` | required |
+| `notes` | `string` | required |
+| `idempotency_key` | `string` | — |
+| `created_by` | `int` | required |
+| `created_at` | `string(date-time)` | required |
+| `voided_by` | `int` | — |
+| `voided_at` | `string(date-time)` | — |
+| `void_reason` | `string` | — |
+| `lines` | `array[LineOut]` | — |
 
 ### `TransactionPost`
 

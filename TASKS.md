@@ -137,23 +137,23 @@ Milestones
 
 ## Phase 7 — Frontend features
 
-- [ ] T-701 (M) Categories screen
-- [ ] T-702 (M) Warehouses screen and warehouse detail with stock
-- [ ] T-703 (M) Items list with search, filters, export
-- [ ] T-704 (M) Item form (create and edit)
-- [ ] T-705 (M) Item detail: stock per warehouse, stock card tab
-- [ ] T-706 (L) Stock In form: header, line grid, item search, idempotency key, validation
-- [ ] T-707 (M) Stock Out form: reuse line grid, available quantity, insufficient-stock error display
-- [ ] T-708 (M) Transaction history list with filters and export
-- [ ] T-709 (M) Transaction detail with void dialog
-- [ ] T-710 (S) Current stock screen with export
-- [ ] T-711 (S) Low-stock screen with export; badge refresh after postings
-- [ ] T-712 (L) Dashboard: cards, movement chart, recent transactions, low-stock list, distribution
-- [ ] T-713 (M) Users screen: list, create, edit, reset password, activate/deactivate
-- [ ] T-714 (M) Roles screen with permission matrix
-- [ ] T-715 (S) Audit log screen
-- [ ] T-716 (S) Profile and change password
-- [ ] T-717 (M) Component tests for forms and permission-dependent rendering
+- [x] T-701 (M) Categories screen
+- [x] T-702 (M) Warehouses screen and warehouse detail with stock
+- [x] T-703 (M) Items list with search, filters, export
+- [x] T-704 (M) Item form (create and edit)
+- [x] T-705 (M) Item detail: stock per warehouse, stock card tab
+- [x] T-706 (L) Stock In form: header, line grid, item search, idempotency key, validation
+- [x] T-707 (M) Stock Out form: reuse line grid, available quantity, insufficient-stock error display
+- [x] T-708 (M) Transaction history list with filters and export
+- [x] T-709 (M) Transaction detail with void dialog
+- [x] T-710 (S) Current stock screen with export
+- [x] T-711 (S) Low-stock screen with export; badge refresh after postings
+- [x] T-712 (L) Dashboard: cards, movement chart, recent transactions, low-stock list, distribution
+- [x] T-713 (M) Users screen: list, create, edit, reset password, activate/deactivate
+- [x] T-714 (M) Roles screen with permission matrix
+- [x] T-715 (S) Audit log screen
+- [x] T-716 (S) Profile and change password
+- [x] T-717 (M) Component tests for forms and permission-dependent rendering
 
 ## Phase 8 — Hardening and release
 

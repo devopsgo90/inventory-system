@@ -5,10 +5,23 @@ Quantities serialise as fixed-point strings (§6.1); inputs accept str/Decimal.
 
 from __future__ import annotations
 
+import collections.abc
+import types
+import typing
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    GetJsonSchemaHandler,
+    field_serializer,
+    model_validator,
+)
+from pydantic.fields import FieldInfo
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import core_schema
 
 from app.schemas.auth_users_roles import _StrictIn
 
@@ -17,14 +30,86 @@ def _q(v: Decimal | float | None) -> str | None:
     return None if v is None else format(Decimal(str(v)), "f")
 
 
+def _ann_json_type(ann: object) -> dict[str, object] | None:
+    """JSON schema fragment for an annotation we serialise verbatim."""
+    if ann is Decimal:
+        return {"type": "string"}  # _Ser emits fixed-point strings
+    if ann is int:
+        return {"type": "integer"}
+    if ann is str:
+        return {"type": "string"}
+    if ann is bool:
+        return {"type": "boolean"}
+    if ann is date:
+        return {"type": "string", "format": "date"}
+    if ann is datetime:
+        return {"type": "string", "format": "date-time"}
+    origin = typing.get_origin(ann)
+    if origin in (typing.Union, types.UnionType):
+        args = typing.get_args(ann)
+        real = [a for a in args if a is not type(None)]
+        if len(real) == 1:
+            inner = _ann_json_type(real[0])
+            if inner is None:
+                return None
+            if len(real) != len(args):  # Optional[X]
+                return {"anyOf": [inner, {"type": "null"}]}
+            return inner
+        return None
+    if origin in (list, collections.abc.Sequence):
+        args = typing.get_args(ann)
+        if args and isinstance(args[0], type) and issubclass(args[0], BaseModel):
+            return {
+                "type": "array",
+                "items": {"$ref": f"#/components/schemas/{args[0].__name__}"},
+            }
+        inner = _ann_json_type(args[0]) if args else None
+        return None if inner is None else {"type": "array", "items": inner}
+    if origin is dict:
+        return {"type": "object"}
+    if isinstance(ann, type) and issubclass(ann, BaseModel):
+        return {"$ref": f"#/components/schemas/{ann.__name__}"}
+    # Anything else: keep pydantic's own resolution untouched.
+    return None
+
+
 class _Ser(BaseModel):
-    """Serialise every Decimal field to its fixed-point string form."""
+    """Serialise every Decimal field to its fixed-point string form (§6.1).
+
+    The ``*`` field serializer erases pydantic's per-field JSON schema
+    types (everything collapses to ``{title}`` with no ``type``), which
+    would make the generated TypeScript ``unknown``. ``__get_pydantic_json_schema__``
+    restores them from the annotations so the OpenAPI contract stays exact.
+    """
 
     @field_serializer("*", when_used="json", check_fields=False)
     def _ser_dec(self, v: object) -> object:
         if isinstance(v, Decimal):
             return _q(v)  # type: ignore[arg-type]
         return v
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        js: JsonSchemaValue = handler(schema)  # type: ignore[no-any-return, call-overload]
+        props = js.get("properties")
+        if not isinstance(props, dict):
+            return js
+        for name, finfo in cls.model_fields.items():
+            prop = props.get(name)
+            if not isinstance(prop, dict):
+                continue
+            if "type" in prop or "anyOf" in prop or "$ref" in prop:
+                continue
+            ann = finfo.annotation
+            frag = _ann_json_type(ann)
+            if frag is not None and isinstance(finfo, FieldInfo):
+                title = finfo.title or prop.get("title")
+                if title:
+                    frag = {**frag, "title": str(title)}
+                props[name] = frag
+        return js
 
 
 class LineIn(_StrictIn):
