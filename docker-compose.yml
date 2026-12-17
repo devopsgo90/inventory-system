@@ -40,7 +40,9 @@ services:
     networks: [backend_net]
 
   migrate:
-    build: ./backend
+    build:
+      context: ./backend
+      target: prod
     restart: "no"
     environment:
       <<: *app-env
@@ -56,7 +58,9 @@ services:
     cap_drop: [ALL]
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: prod
     restart: unless-stopped
     environment: *app-env
     command: >-
