@@ -156,6 +156,18 @@ def test_payload_validations(admin_client, wh_item) -> None:
     assert missing_wh.status_code == 400
 
 
+def test_quantity_precision_rejected_cleanly(admin_client, wh_item) -> None:
+    # QA-BUG-1: sub-milligram input used to round to 0 and blow up the
+    # CHECK(quantity > 0) constraint as an unhandled 500; finer-than-3dp
+    # input was silently rounded. Both must be a clean 422 now.
+    wh_id, item_id = wh_item
+    for q in ("0.0005", "0.0004", "1.0001", "0.55555"):
+        res = admin_client.post("/api/v1/transactions/stock-in", json=_lines(wh_id, item_id, q))
+        assert res.status_code == 422, (q, res.text)
+    ok = admin_client.post("/api/v1/transactions/stock-in", json=_lines(wh_id, item_id, "0.001"))
+    assert ok.status_code == 201
+
+
 def test_inactive_item_and_warehouse_blocked(admin_client, wh_item) -> None:
     wh_id, item_id = wh_item
     admin_client.patch(f"/api/v1/items/{item_id}", json={"is_active": False})

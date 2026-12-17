@@ -17,6 +17,7 @@ from pydantic import (
     Field,
     GetJsonSchemaHandler,
     field_serializer,
+    field_validator,
     model_validator,
 )
 from pydantic.fields import FieldInfo
@@ -116,6 +117,16 @@ class LineIn(_StrictIn):
     item_id: int
     quantity: Decimal = Field(gt=0, le=Decimal("999999999"))
     notes: str | None = Field(default=None, max_length=255)
+
+    @field_validator("quantity")
+    @classmethod
+    def _at_most_three_decimals(cls, v: Decimal) -> Decimal:
+        # Quantities are stored as Numeric(14,3). Accepting finer input would
+        # either silently round (line vs ledger drift) or - when rounding to
+        # zero - violate CHECK(quantity > 0) with a 500. Reject explicitly.
+        if v != v.quantize(Decimal("0.001")):
+            raise ValueError("quantity supports at most 3 decimal places")
+        return v
 
 
 class TransactionPost(_StrictIn):
