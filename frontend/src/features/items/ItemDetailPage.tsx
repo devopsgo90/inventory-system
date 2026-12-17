@@ -40,6 +40,7 @@ import { confirmDialog } from "../../components/ConfirmDialog";
 import { ExportButton } from "../../components/ExportButton";
 import { PageHeader } from "../../components/PageHeader";
 import { useAuth } from "../auth/authContext";
+import { ItemPhotoThumb } from "./ItemPhoto";
 import { t } from "../../lib/locale";
 
 function movementsColumns(): ColumnsType<MovementOut> {
@@ -245,6 +246,9 @@ export default function ItemDetailPage() {
         subtitle={item.category.name}
         actions={
           <Space wrap>
+            {item.has_photo && (
+              <ItemPhotoThumb itemId={item.id} hasPhoto size={120} />
+            )}
             {can("stock:view") && can("report:export") && (
               <ExportButton
                 path={`/exports/stock-card/${item.id}`}

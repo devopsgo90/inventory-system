@@ -5,8 +5,9 @@
  */
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { App, Button, Card, Space, Spin } from "antd";
-import { useEffect } from "react";
+import { App, Avatar, Button, Card, Space, Spin } from "antd";
+import { PictureOutlined } from "@ant-design/icons";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -18,8 +19,19 @@ import type {
   PagedList,
 } from "../../api/types";
 import { PageHeader } from "../../components/PageHeader";
-import { RhfNumber, RhfSelect, RhfTextarea, RhfTextField } from "../../components/RhfField";
+import {
+  RhfNumber,
+  RhfSelect,
+  RhfTextarea,
+  RhfTextField,
+} from "../../components/RhfField";
 import { t } from "../../lib/locale";
+import {
+  PhotoTooBigError,
+  imageFileToPhoto,
+  invalidateItemPhoto,
+  useItemPhotoUrl,
+} from "./photoUtils";
 
 const skuPattern = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 
@@ -82,12 +94,36 @@ export default function ItemFormPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
 
+  // Photo state (post-v1): new upload wins over the stored one; removal is
+  // applied after the item save so item and photo stay consistent.
+  const [photoB64, setPhotoB64] = useState<string | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function onPickPhoto(file: File | undefined) {
+    if (!file) return;
+    try {
+      setPhotoB64(await imageFileToPhoto(file));
+      setPhotoRemoved(false);
+    } catch (err) {
+      setPhotoB64(null);
+      void message.error(
+        err instanceof PhotoTooBigError ? t.item.photoTooBig : t.item.photoBadType,
+      );
+    }
+  }
+
   const { data: current } = useQuery({
     queryKey: ["item", itemId],
     queryFn: ({ signal }) =>
       api.get<ItemDetailT>(`/items/${itemId}`, { signal }).then((r) => r.data),
     enabled: editing,
   });
+
+  const existingPhotoUrl = useItemPhotoUrl(
+    itemId,
+    editing && !!current?.has_photo && !photoRemoved && !photoB64,
+  );
 
   const { data: categories } = useQuery({
     queryKey: ["categories", "options"],
@@ -111,7 +147,7 @@ export default function ItemFormPage() {
   }, [editing, current, reset]);
 
   const save = useMutation({
-    mutationFn: (values: ItemForm) => {
+    mutationFn: async (values: ItemForm) => {
       const body = {
         sku: values.sku.trim(),
         barcode: values.barcode?.trim() || null,
@@ -121,9 +157,24 @@ export default function ItemFormPage() {
         unit: values.unit.trim(),
         min_stock: String(values.min_stock),
       };
-      return editing
-        ? api.patch<ItemOut>(`/items/${itemId}`, body).then((r) => r.data)
-        : api.post<ItemOut>("/items", body).then((r) => r.data);
+      const saved = editing
+        ? (await api.patch<ItemOut>(`/items/${itemId}`, body)).data
+        : (await api.post<ItemOut>("/items", body)).data;
+      if (photoB64) {
+        await api.put(`/items/${saved.id}/photo`, {
+          data: photoB64,
+          content_type: "image/jpeg",
+        });
+        invalidateItemPhoto(saved.id);
+      } else if (photoRemoved && editing) {
+        try {
+          await api.delete(`/items/${saved.id}/photo`);
+        } catch {
+          /* already gone */
+        }
+        invalidateItemPhoto(saved.id);
+      }
+      return saved;
     },
     onSuccess: (item) => {
       void message.success(editing ? t.master.saved : t.master.created);
@@ -133,6 +184,9 @@ export default function ItemFormPage() {
     },
     onError: (err: unknown) => {
       if (err instanceof ApiError) {
+        if (["BAD_REQUEST", "NOT_FOUND"].includes(err.code) && photoB64) {
+          void message.warning(t.item.photoFailed);
+        }
         for (const [field, msg] of Object.entries(err.fieldErrors)) {
           if (
             field === "sku" ||
@@ -192,13 +246,65 @@ export default function ItemFormPage() {
             label={t.common.description}
             maxLength={2000}
           />
+          <div>
+            <div style={{ marginBottom: 8 }}>{t.item.photo}</div>
+            <Space align="start" size={16} wrap>
+              {photoB64 ? (
+                <img
+                  src={`data:image/jpeg;base64,${photoB64}`}
+                  alt=""
+                  width={96}
+                  height={96}
+                  style={{ objectFit: "cover", borderRadius: 6 }}
+                  data-testid="photo-preview"
+                />
+              ) : existingPhotoUrl ? (
+                <img
+                  src={existingPhotoUrl}
+                  alt=""
+                  width={96}
+                  height={96}
+                  style={{ objectFit: "cover", borderRadius: 6 }}
+                  data-testid="photo-preview"
+                />
+              ) : (
+                <Avatar shape="square" size={96} icon={<PictureOutlined />} />
+              )}
+              <Space direction="vertical">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  data-testid="photo-input"
+                  onChange={(e) => {
+                    void onPickPhoto(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <Button onClick={() => fileRef.current?.click()}>
+                  {t.item.photoPick}
+                </Button>
+                {(photoB64 || (editing && current?.has_photo && !photoRemoved)) && (
+                  <Button
+                    danger
+                    onClick={() => {
+                      setPhotoB64(null);
+                      setPhotoRemoved(true);
+                    }}
+                  >
+                    {t.item.photoRemove}
+                  </Button>
+                )}
+                <div style={{ fontSize: 12, color: "#999" }}>{t.item.photoHint}</div>
+              </Space>
+            </Space>
+          </div>
           <Space>
             <Button type="primary" htmlType="submit" loading={save.isPending}>
               {t.common.save}
             </Button>
-            <Button
-              onClick={() => navigate(editing ? `/items/${itemId}` : "/items")}
-            >
+            <Button onClick={() => navigate(editing ? `/items/${itemId}` : "/items")}>
               {t.common.cancel}
             </Button>
           </Space>

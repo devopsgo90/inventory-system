@@ -452,6 +452,35 @@ export interface paths {
         patch: operations["patch_item_api_v1_items__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/items/{item_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Item Photo
+         * @description Raw image bytes. The frontend fetches this with the API client (the
+         *     access token lives in memory, so a plain <img src> cannot authenticate).
+         */
+        get: operations["get_item_photo_api_v1_items__item_id__photo_get"];
+        /**
+         * Put Item Photo
+         * @description Attach or replace the item's photo (base64 JSON body, <= 700 KB).
+         */
+        put: operations["put_item_photo_api_v1_items__item_id__photo_put"];
+        post?: never;
+        /**
+         * Delete Item Photo
+         * @description Remove the item's photo.
+         */
+        delete: operations["delete_item_photo_api_v1_items__item_id__photo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/items/{item_id}/stock-card": {
         parameters: {
             query?: never;
@@ -1015,6 +1044,11 @@ export interface components {
             category: components["schemas"]["CategoryBrief"];
             /** Description */
             description: string | null;
+            /**
+             * Has Photo
+             * @default false
+             */
+            has_photo: boolean;
             /** Id */
             id: number;
             /** Is Active */
@@ -1052,6 +1086,11 @@ export interface components {
             category: components["schemas"]["CategoryBrief"];
             /** Description */
             description: string | null;
+            /**
+             * Has Photo
+             * @default false
+             */
+            has_photo: boolean;
             /** Id */
             id: number;
             /** Is Active */
@@ -1085,6 +1124,28 @@ export interface components {
             sku?: string | null;
             /** Unit */
             unit?: string | null;
+        };
+        /**
+         * ItemPhotoIn
+         * @description Base64 image (data-url prefix stripped client-side).
+         */
+        ItemPhotoIn: {
+            /** Content Type */
+            content_type: string;
+            /** Data */
+            data: string;
+        };
+        /** ItemPhotoOut */
+        ItemPhotoOut: {
+            /** Content Type */
+            content_type: string;
+            /** Size */
+            size: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** LineIn */
         LineIn: {
@@ -2438,6 +2499,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ItemOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_photo_api_v1_items__item_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_item_photo_api_v1_items__item_id__photo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPhotoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_photo_api_v1_items__item_id__photo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

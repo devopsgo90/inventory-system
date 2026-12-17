@@ -230,6 +230,10 @@ test("stock-out beyond available is blocked with a Tersedia alert", async ({
   page,
   request,
 }) => {
+  // This test performs its own API logins in addition to the UI one; the
+  // proxy's auth rate limit (10r/m burst 5) is shared across the serial
+  // suite, so give the bucket time to refill (mirrors login() above).
+  test.setTimeout(120_000);
   await login(page, "admin");
   await goMenu(page, "Pengeluaran");
   await fillStockForm(page, "1"); // pick item first so availability loads
@@ -241,9 +245,15 @@ test("stock-out beyond available is blocked with a Tersedia alert", async ({
   // the available quantity (QuantityInput max), so an over-quantity can only
   // reach the backend by racing another writer. Post the whole balance away
   // via the API while this form (qty 1) is still open, then submit it.
-  const loginRes = await request.post("/api/v1/auth/login", {
+  let loginRes = await request.post("/api/v1/auth/login", {
     data: { username: creds.admin.username, password: creds.admin.password },
   });
+  for (let attempt = 0; attempt < 3 && !loginRes.ok(); attempt++) {
+    await new Promise((r) => setTimeout(r, 15_000));
+    loginRes = await request.post("/api/v1/auth/login", {
+      data: { username: creds.admin.username, password: creds.admin.password },
+    });
+  }
   expect(loginRes.ok()).toBeTruthy();
   const token = String((await loginRes.json()).access_token);
   const headers = { Authorization: `Bearer ${token}` };

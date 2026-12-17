@@ -14,6 +14,7 @@ import { ExportButton } from "../../components/ExportButton";
 import { PageHeader } from "../../components/PageHeader";
 import { useAuth } from "../auth/authContext";
 import { t } from "../../lib/locale";
+import { ItemPhotoThumb } from "./ItemPhoto";
 import { useUrlParam } from "../../lib/urlState";
 
 export default function ItemsPage() {
@@ -45,7 +46,17 @@ export default function ItemsPage() {
       width: 150,
       render: (v: string, row) => <Link to={`/items/${row.id}`}>{v}</Link>,
     },
-    { title: t.common.name, dataIndex: "name", sorter: true },
+    {
+      title: t.common.name,
+      dataIndex: "name",
+      sorter: true,
+      render: (name: string, row) => (
+        <Space>
+          <ItemPhotoThumb itemId={row.id} hasPhoto={!!row.has_photo} size={32} />
+          <span>{name}</span>
+        </Space>
+      ),
+    },
     { title: t.common.category, dataIndex: ["category", "name"], responsive: ["md"] },
     { title: t.common.unit, dataIndex: "unit", width: 90, responsive: ["lg"] },
     {

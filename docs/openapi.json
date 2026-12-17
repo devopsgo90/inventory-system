@@ -542,6 +542,11 @@
             ],
             "title": "Description"
           },
+          "has_photo": {
+            "default": false,
+            "title": "Has Photo",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -672,6 +677,11 @@
               }
             ],
             "title": "Description"
+          },
+          "has_photo": {
+            "default": false,
+            "title": "Has Photo",
+            "type": "boolean"
           },
           "id": {
             "title": "Id",
@@ -838,6 +848,54 @@
           }
         },
         "title": "ItemPatch",
+        "type": "object"
+      },
+      "ItemPhotoIn": {
+        "additionalProperties": false,
+        "description": "Base64 image (data-url prefix stripped client-side).",
+        "properties": {
+          "content_type": {
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Content Type",
+            "type": "string"
+          },
+          "data": {
+            "maxLength": 1400000,
+            "minLength": 1,
+            "title": "Data",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "content_type"
+        ],
+        "title": "ItemPhotoIn",
+        "type": "object"
+      },
+      "ItemPhotoOut": {
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_type",
+          "size",
+          "updated_at"
+        ],
+        "title": "ItemPhotoOut",
         "type": "object"
       },
       "LineIn": {
@@ -2049,7 +2107,8 @@
             "type": "integer"
           },
           "username": {
-            "pattern": "^[a-z0-9][a-z0-9._-]{2,49}$",
+            "maxLength": 50,
+            "minLength": 1,
             "title": "Username",
             "type": "string"
           }
@@ -4011,6 +4070,132 @@
           }
         },
         "summary": "Patch Item",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/v1/items/{item_id}/photo": {
+      "delete": {
+        "description": "Remove the item's photo.",
+        "operationId": "delete_item_photo_api_v1_items__item_id__photo_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Item Photo",
+        "tags": [
+          "items"
+        ]
+      },
+      "get": {
+        "description": "Raw image bytes. The frontend fetches this with the API client (the\naccess token lives in memory, so a plain <img src> cannot authenticate).",
+        "operationId": "get_item_photo_api_v1_items__item_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Item Photo",
+        "tags": [
+          "items"
+        ]
+      },
+      "put": {
+        "description": "Attach or replace the item's photo (base64 JSON body, <= 700 KB).",
+        "operationId": "put_item_photo_api_v1_items__item_id__photo_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemPhotoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Item Photo",
         "tags": [
           "items"
         ]

@@ -71,7 +71,9 @@ seed-volume: ## Seed volume data set (NFR-02): make seed-volume items=5000 tx=10
 	$(PY) -m app.seed_demo --profile volume --items $(or $(items),5000) --transactions $(or $(tx),10000)
 
 docs-api: ## Export the OpenAPI spec to docs/api.md and review descriptions
-	$(COMPOSE) run --rm -v "$(CURDIR)/docs:/out" backend python -m app.docs_export /out/api.md
+	# streamed to stdout instead of a bind mount: Docker Desktop on this
+	# host cannot mount WSL paths (silently becomes an empty dir)
+	$(COMPOSE) run --rm -T backend sh -c "python -m app.docs_export /tmp/api.md >/dev/null && cat /tmp/api.md" > docs/api.md
 
 db-shell: ## Open psql inside the db container
 	$(COMPOSE) exec db psql -U $$POSTGRES_USER $$POSTGRES_DB

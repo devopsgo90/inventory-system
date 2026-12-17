@@ -60,12 +60,16 @@ class TokenResponse(BaseModel):
 
 # --- users ---
 
-USERNAME_PATTERN = r"^[a-z0-9][a-z0-9._-]{2,49}$"
 EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s.]+(\.[^@\s.]+)+$"
 
 
 class UserCreate(_StrictIn):
-    username: str = Field(pattern=USERNAME_PATTERN)
+    # Username is free text (1-50 chars, surrounding whitespace stripped);
+    # uniqueness is case-insensitive via the citext column. No character
+    # classes are imposed.
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    username: str = Field(min_length=1, max_length=50)
     full_name: str = Field(min_length=1, max_length=150)
     email: str | None = Field(default=None, pattern=EMAIL_PATTERN)
     password: str = Field(min_length=1, max_length=128)

@@ -666,6 +666,7 @@ Response `200` (application/json): `ItemDetail`
 | `min_stock` | `string` | required |
 | `is_active` | `bool` | required |
 | `total_stock` | `string` | — |
+| `has_photo` | `bool` | default `False` |
 | `stock_by_warehouse` | `array[WarehouseStock]` | required |
 | `recent_movements` | `array[MovementOut]` | required |
 Response `422` (application/json): `HTTPValidationError`
@@ -707,6 +708,60 @@ Response `200` (application/json): `ItemOut`
 | `min_stock` | `string` | required |
 | `is_active` | `bool` | required |
 | `total_stock` | `string` | — |
+| `has_photo` | `bool` | default `False` |
+Response `422` (application/json): `HTTPValidationError`
+
+### `DELETE /api/v1/items/{item_id}/photo` — Delete Item Photo
+
+Permission: `item:manage`
+
+Remove the item's photo.
+
+| Param | In | Type | Required | Default |
+|---|---|---|---|---|
+| `item_id` | path | `int` | yes | — |
+
+Response `204`: Successful Response
+Response `422` (application/json): `HTTPValidationError`
+
+### `GET /api/v1/items/{item_id}/photo` — Get Item Photo
+
+Permission: `item:view`
+
+Raw image bytes. The frontend fetches this with the API client (the
+access token lives in memory, so a plain <img src> cannot authenticate).
+
+| Param | In | Type | Required | Default |
+|---|---|---|---|---|
+| `item_id` | path | `int` | yes | — |
+
+Response `200` (application/json): `any`
+Response `422` (application/json): `HTTPValidationError`
+
+### `PUT /api/v1/items/{item_id}/photo` — Put Item Photo
+
+Permission: `item:manage`
+
+Attach or replace the item's photo (base64 JSON body, <= 700 KB).
+
+| Param | In | Type | Required | Default |
+|---|---|---|---|---|
+| `item_id` | path | `int` | yes | — |
+
+Request body: `ItemPhotoIn`
+
+| Field | Type | Notes |
+|---|---|---|
+| `data` | `string` | required |
+| `content_type` | `string` | required |
+
+Response `200` (application/json): `ItemPhotoOut`
+
+| Field | Type | Notes |
+|---|---|---|
+| `content_type` | `string` | required |
+| `size` | `int` | required |
+| `updated_at` | `string(date-time)` | required |
 Response `422` (application/json): `HTTPValidationError`
 
 ### `GET /api/v1/items/{item_id}/stock-card` — Stock Card
@@ -1317,6 +1372,7 @@ Response `422` (application/json): `HTTPValidationError`
 | `min_stock` | `string` | required |
 | `is_active` | `bool` | required |
 | `total_stock` | `string` | — |
+| `has_photo` | `bool` | default `False` |
 | `stock_by_warehouse` | `array[WarehouseStock]` | required |
 | `recent_movements` | `array[MovementOut]` | required |
 
@@ -1343,6 +1399,7 @@ Response `422` (application/json): `HTTPValidationError`
 | `min_stock` | `string` | required |
 | `is_active` | `bool` | required |
 | `total_stock` | `string` | — |
+| `has_photo` | `bool` | default `False` |
 
 ### `ItemPatch`
 
@@ -1356,6 +1413,21 @@ Response `422` (application/json): `HTTPValidationError`
 | `unit` | `string` | — |
 | `min_stock` | `number | string` | — |
 | `is_active` | `bool` | — |
+
+### `ItemPhotoIn`
+
+| Field | Type | Notes |
+|---|---|---|
+| `data` | `string` | required |
+| `content_type` | `string` | required |
+
+### `ItemPhotoOut`
+
+| Field | Type | Notes |
+|---|---|---|
+| `content_type` | `string` | required |
+| `size` | `int` | required |
+| `updated_at` | `string(date-time)` | required |
 
 ### `LineIn`
 

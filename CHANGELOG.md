@@ -5,6 +5,41 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-17 — Item photos (post v1.0.0)
+- Optional photo per item, shown as a thumbnail in the item list and on
+  the detail page, picked in "Tambah/Ubah Barang" with live preview.
+  `PUT/GET/DELETE /api/v1/items/{id}/photo` (manage/view permissions
+  respectively; base64 JSON body, server sniffs magic bytes and rejects
+  non-images, type lies, >700 KB and invalid base64 with the 400
+  envelope; ETag + private cache). Frontend downscales to
+  JPEG-1024px via canvas before upload, so photos also fit the proxy's
+  1 MB request-size limit.
+- Storage: new `item_photos` table (migration `0007_item_photos`,
+  bytea, CASCADE with the item) — photos are inside the database, so
+  `scripts/backup.sh`/`restore.sh` cover them with no ops change.
+  `ItemOut.has_photo` added (list query joins the photo row; no N+1).
+  Photo set/delete recorded in `audit_logs` (FR-AUD-01).
+- Verified: backend 127/127 (4 new photo tests incl. RBAC, sniffing,
+  replace, cascade) + ruff + mypy; frontend lint/tsc/24 tests/build +
+  full E2E suite re-run green; live UI smoke uploaded a real image
+  through the form and it renders on the detail page and as a list
+  thumbnail (data: URLs — blob: URLs are broken in headless Chromium on
+  this host); `item_photos` confirmed present in a fresh pg_dump TOC.
+
+### 2026-12-17 — Username policy relaxed (post v1.0.0)
+- "Tambah Pengguna" no longer rejects usernames for character-class
+  reasons: `UserCreate.username` drops the `^[a-z0-9][a-z0-9._-]{2,49}$`
+  pattern for free text 1-50 chars with surrounding whitespace stripped
+  (stricter rules stay: unique case-insensitively via the citext column,
+  length bounded by the DB column). Frontend schema mirrors it
+  (required + max 50, trimmed); the `usernamePattern` locale string is
+  removed; user guide updated. Regression test
+  `test_username_is_free_text` covers create-with-spaces/mixed-case,
+  trim, 409 on case-duplicate, and login with the stored name
+  (backend 123/123). Live: API smoke + UI smoke on the rebuilt stack
+  created "Rudi Opsi Baru" with zero validation errors; both smoke
+  users left deactivated (no user-delete route by design).
+
 ### 2026-12-17 — Phase 8: hardening & release (T-801..T-808)
 - Playwright E2E suite (`frontend/e2e/inventory.spec.ts`, T-801): 11 serial
   tests over REQUIREMENTS §9 flows — login, category/item creation, stock-in,

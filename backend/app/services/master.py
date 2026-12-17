@@ -7,6 +7,8 @@ transactions; a SKU locks once the item has transaction lines (FR-ITEM-06).
 
 from __future__ import annotations
 
+import base64
+import binascii
 from typing import Any
 
 from fastapi import Request
@@ -15,13 +17,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import BadRequest, Conflict, NotFound
-from app.models.item import Category, Item, Warehouse
+from app.models.item import Category, Item, ItemPhoto, Warehouse
 from app.models.stock import StockLevel, StockTransaction, StockTransactionLine
 from app.schemas.master import (
+    MAX_PHOTO_BYTES,
     CategoryCreate,
     CategoryPatch,
     ItemCreate,
     ItemPatch,
+    ItemPhotoIn,
+    ItemPhotoOut,
     WarehouseCreate,
     WarehousePatch,
 )
@@ -271,5 +276,86 @@ def delete_item(db: Session, request: Request, actor, item_id: int) -> None:
         entity_type="item",
         entity_id=item_id,
         changes={"sku": obj.sku},
+        request=request,
+    )
+
+
+# --- item photos (post-v1) ---
+
+
+def _sniff_image(content: bytes) -> str | None:
+    """Magic-byte check: returns the real MIME type or None."""
+    if content.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if content.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if content.startswith(b"GIF87a") or content.startswith(b"GIF89a"):
+        return "image/gif"
+    if content.startswith(b"RIFF") and content[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def set_item_photo(
+    db: Session, request: Request, actor, item_id: int, data: ItemPhotoIn
+) -> ItemPhotoOut:
+    obj = get_item_or_404(db, item_id)
+    try:
+        raw = base64.b64decode(data.data, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise BadRequest("photo data is not valid base64") from exc
+    if not raw:
+        raise BadRequest("photo is empty")
+    if len(raw) > MAX_PHOTO_BYTES:
+        raise BadRequest(
+            f"photo exceeds {MAX_PHOTO_BYTES // 1000} KB; pick a smaller image or crop it first"
+        )
+    sniffed = _sniff_image(raw)
+    if sniffed is None:
+        raise BadRequest("only JPEG, PNG, WebP and GIF images are supported")
+    if sniffed != data.content_type:
+        raise BadRequest("content_type does not match the actual image data")
+
+    row = db.get(ItemPhoto, obj.id)
+    if row is None:
+        row = ItemPhoto(item_id=obj.id)
+        db.add(row)
+    row.content = raw
+    row.content_type = sniffed
+    db.flush()
+    db.refresh(row)
+    audit.record(
+        db,
+        action="item_photo_update",
+        user_id=actor.id,
+        entity_type="item",
+        entity_id=obj.id,
+        changes={"size": len(raw), "content_type": sniffed},
+        request=request,
+    )
+    return ItemPhotoOut(content_type=sniffed, size=len(raw), updated_at=row.updated_at)
+
+
+def get_item_photo(db: Session, item_id: int) -> ItemPhoto:
+    get_item_or_404(db, item_id)
+    row = db.get(ItemPhoto, item_id)
+    if row is None:
+        raise NotFound("item has no photo")
+    return row
+
+
+def delete_item_photo(db: Session, request: Request, actor, item_id: int) -> None:
+    row = db.get(ItemPhoto, item_id)
+    if row is None:
+        raise NotFound("item has no photo")
+    db.delete(row)
+    db.flush()
+    audit.record(
+        db,
+        action="item_photo_delete",
+        user_id=actor.id,
+        entity_type="item",
+        entity_id=item_id,
+        changes={},
         request=request,
     )

@@ -173,6 +173,13 @@ Page: "Stok Minimum & Habis".*
   warehouses — not per warehouse), and an optional **"Barcode"**
   (3–64 chars, unique). Note: barcode is just a searchable field — there
   is no scanner integration or label printing in v1.
+- **Photo (optional)**: pick an image with **"Pilih Foto"**; it is
+  automatically downscaled to JPEG (longest side 1024 px, max ~700 KB)
+  before upload, shown as a preview, and saved with the item. The photo
+  appears as a thumbnail in the item list and on the detail page;
+  replace it or press **"Hapus Foto"** to remove. Supported source
+  formats: JPEG/PNG/WebP/GIF. Photos live in the database, so
+  **backups include them** automatically.
 - Edit: name/description/category/unit/min_stock/barcode. **The SKU cannot
   be changed once the item has any transaction** (*"SKU tidak dapat diubah
   setelah barang punya transaksi."* — the field is locked; create a new
@@ -220,8 +227,9 @@ Page: "Stok Minimum & Habis".*
 
 - List shows **"Peran"**, active status, **"Login Terakhir"**, and
   **"Wajib ganti sandi"** (forced change pending).
-- **"Tambah Pengguna"**: username (3–50 chars: lowercase letters, digits,
-  `. - _`, starting with a letter/digit), **"Nama Lengkap"**, optional
+- **"Tambah Pengguna"**: username (free text, 1–50 characters — no
+  character rules; leading/trailing spaces are trimmed; unique
+  case-insensitively), **"Nama Lengkap"**, optional
   email, role, and an initial password (the new user must change it at
   first login).
 - **"Ubah Pengguna"**: name, email, role, active — never the password

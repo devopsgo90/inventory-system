@@ -5,7 +5,7 @@ Quantities are serialised as strings per §6.1; inputs accept both.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
@@ -131,6 +131,7 @@ class ItemOut(BaseModel):
     min_stock: Decimal
     is_active: bool
     total_stock: Decimal | None = None
+    has_photo: bool = False
 
     @field_serializer("min_stock", "total_stock", when_used="json")
     def _ser_q(self, v: Decimal | float | None) -> str | None:
@@ -172,3 +173,22 @@ class MovementOut(BaseModel):
 class ItemDetail(ItemOut):
     stock_by_warehouse: list[WarehouseStock]
     recent_movements: list[MovementOut]
+
+
+# --- item photos (post-v1) ---
+
+MAX_PHOTO_BYTES = 700_000  # decoded bytes; the frontend downscales before upload
+PHOTO_TYPES = ("image/jpeg", "image/png", "image/webp", "image/gif")
+
+
+class ItemPhotoIn(_StrictIn):
+    """Base64 image (data-url prefix stripped client-side)."""
+
+    data: str = Field(min_length=1, max_length=1_400_000)
+    content_type: str = Field(min_length=8, max_length=20)
+
+
+class ItemPhotoOut(BaseModel):
+    content_type: str
+    size: int
+    updated_at: datetime

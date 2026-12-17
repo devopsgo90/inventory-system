@@ -1,6 +1,6 @@
 from app.db.base import Base
 from app.models.audit import AuditLog
-from app.models.item import Category, Item, Warehouse
+from app.models.item import Category, Item, ItemPhoto, Warehouse
 from app.models.stock import (
     TRANSACTION_STATUS,
     TRANSACTION_TYPE,
@@ -18,6 +18,7 @@ __all__ = [
     "Base",
     "Category",
     "Item",
+    "ItemPhoto",
     "Permission",
     "RefreshToken",
     "Role",

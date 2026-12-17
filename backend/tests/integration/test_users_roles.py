@@ -68,6 +68,26 @@ def test_duplicate_username_conflicts(admin_client) -> None:
     assert dup.status_code == 409
 
 
+def test_username_is_free_text(admin_client, client) -> None:
+    # Relaxed rule: 1-50 chars, no character classes; surrounding
+    # whitespace is stripped; uniqueness is case-insensitive (citext);
+    # the stored name must work on login as typed.
+    role = admin_client.get("/api/v1/roles").json()["items"][0]["id"]
+    body = _create(admin_client, role, username="  Rudi Opsi  ")
+    assert body["username"] == "Rudi Opsi"
+    dup = admin_client.post(
+        "/api/v1/users",
+        json={
+            "username": "RUDI OPSI",
+            "full_name": "Copy",
+            "password": STRONG_PW,
+            "role_id": role,
+        },
+    )
+    assert dup.status_code == 409
+    assert login(client, "Rudi Opsi").status_code == 200
+
+
 def test_weak_password_rejected_with_details(admin_client) -> None:
     role = admin_client.get("/api/v1/roles").json()["items"][0]["id"]
     res = admin_client.post(

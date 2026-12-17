@@ -119,8 +119,6 @@ export const t = {
       "Diawali huruf/angka; hanya huruf, angka, titik, strip, dan underscore.",
     skuPattern:
       "Diawali huruf/angka; hanya huruf, angka, titik, strip, underscore, dan garis miring.",
-    usernamePattern:
-      "3–50 karakter: huruf kecil, angka, titik, strip, underscore; diawali huruf/angka.",
     emailInvalid: "Format email tidak valid.",
     barcodeLength: "Barcode 3–64 karakter.",
     minLength: (n: number) => `Minimal ${n} karakter.`,
@@ -170,6 +168,14 @@ export const t = {
     deactivateConfirm:
       "Barang nonaktif tidak bisa dipilih pada transaksi baru. Lanjutkan?",
     activateConfirm: "Aktifkan kembali barang ini?",
+    photo: "Foto Barang",
+    photoPick: "Pilih Foto",
+    photoRemove: "Hapus Foto",
+    photoHint:
+      "Foto otomatis diperkecil (sisi terpanjang 1024 px, JPEG, maks ~700 KB).",
+    photoTooBig: "Foto masih terlalu besar — gunakan gambar lebih kecil.",
+    photoBadType: "File gambar tidak dapat dibaca; pilih JPEG/PNG/WebP/GIF.",
+    photoFailed: "Barang tersimpan, tapi foto gagal disimpan.",
   },
   trx: {
     inTitle: "Penerimaan Barang",

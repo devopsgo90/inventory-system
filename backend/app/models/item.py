@@ -7,6 +7,7 @@ from sqlalchemy import (
     Boolean,
     ForeignKey,
     Index,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -64,3 +65,16 @@ class Item(Base, TimestampMixin):
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
     category: Mapped[Category] = relationship(back_populates="items")
+
+
+class ItemPhoto(Base, TimestampMixin):
+    """One optional photo per item (post-v1 feature). Stored in the DB so
+    backups/restore (NFR-06) cover it without extra machinery."""
+
+    __tablename__ = "item_photos"
+
+    item_id: Mapped[int] = mapped_column(
+        ForeignKey("items.id", ondelete="CASCADE"), primary_key=True
+    )
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    content_type: Mapped[str] = mapped_column(String(20), nullable=False)

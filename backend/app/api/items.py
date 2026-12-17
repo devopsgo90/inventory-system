@@ -1,15 +1,16 @@
-"""Items API (T-303, T-304)."""
+"""Items API (T-303, T-304; item photos post-v1)."""
 
 from __future__ import annotations
 
+import hashlib
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, or_, select
 
 from app.core.pagination import PageParams, apply_pagination, apply_sort
 from app.deps import DbSession, require_permission
-from app.models.item import Item, Warehouse
+from app.models.item import Item, ItemPhoto, Warehouse
 from app.models.stock import StockLevel, StockTransaction, StockTransactionLine
 from app.schemas import master as sc
 from app.services import master
@@ -41,8 +42,14 @@ def list_items(
     low_stock: bool | None = Query(default=None),
 ):
     """FR-ITEM-02: paged item search with filters and total-stock column."""
-    stmt = select(Item, _stock_sum.c.total_stock).outerjoin(
-        _stock_sum, _stock_sum.c.item_id == Item.id
+    stmt = (
+        select(
+            Item,
+            _stock_sum.c.total_stock,
+            ItemPhoto.item_id.label("photo_id"),
+        )
+        .outerjoin(_stock_sum, _stock_sum.c.item_id == Item.id)
+        .outerjoin(ItemPhoto, ItemPhoto.item_id == Item.id)
     )
     if search:
         like = f"%{search}%"
@@ -81,9 +88,11 @@ def list_items(
     stmt = apply_pagination(stmt, page)
 
     items = []
-    for item, total_stock in db.execute(stmt):
+    for item, total_stock, photo_id in db.execute(stmt):
         out = sc.ItemOut.model_validate(item)
-        out = out.model_copy(update={"total_stock": total_stock})
+        out = out.model_copy(
+            update={"total_stock": total_stock, "has_photo": photo_id is not None}
+        )
         items.append(out)
     return sc.ItemList(items=items, page=page.page, page_size=page.page_size, total=total)
 
@@ -131,7 +140,12 @@ def item_detail(item_id: int, db: DbSession):
         .limit(10)
     ).all()
     base = sc.ItemOut.model_validate(item)
-    base = base.model_copy(update={"total_stock": total_stock})
+    base = base.model_copy(
+        update={
+            "total_stock": total_stock,
+            "has_photo": db.get(ItemPhoto, item_id) is not None,
+        }
+    )
     detail = sc.ItemDetail.model_validate(
         base.model_dump()
         | {
@@ -179,3 +193,39 @@ def delete_item(
 ):
     """FR-ITEM-06: delete only while never transacted; otherwise deactivate."""
     master.delete_item(db, request, actor, item_id)
+
+
+# --- item photos (post-v1) ---
+
+
+@router.put("/{item_id}/photo", response_model=sc.ItemPhotoOut, dependencies=[_item_manage])
+def put_item_photo(
+    item_id: int,
+    payload: sc.ItemPhotoIn,
+    request: Request,
+    db: DbSession,
+    actor=Depends(require_permission("item:manage")),
+):
+    """Attach or replace the item's photo (base64 JSON body, <= 700 KB)."""
+    return master.set_item_photo(db, request, actor, item_id, payload)
+
+
+@router.get("/{item_id}/photo", dependencies=[_item_view])
+def get_item_photo(item_id: int, db: DbSession):
+    """Raw image bytes. The frontend fetches this with the API client (the
+    access token lives in memory, so a plain <img src> cannot authenticate)."""
+    row = master.get_item_photo(db, item_id)
+    etag = f'"{hashlib.sha1(row.content).hexdigest()[:16]}"'
+    return Response(
+        content=row.content,
+        media_type=row.content_type,
+        headers={"ETag": etag, "Cache-Control": "private, max-age=86400"},
+    )
+
+
+@router.delete("/{item_id}/photo", status_code=204, dependencies=[_item_manage])
+def delete_item_photo(
+    item_id: int, request: Request, db: DbSession, actor=Depends(require_permission("item:manage"))
+):
+    """Remove the item's photo."""
+    master.delete_item_photo(db, request, actor, item_id)

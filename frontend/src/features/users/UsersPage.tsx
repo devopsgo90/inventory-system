@@ -24,8 +24,9 @@ import { useUrlParam } from "../../lib/urlState";
 const userSchema = z.object({
   username: z
     .string()
-    .min(3, { message: t.validation.minLength(3) })
-    .regex(/^[a-z0-9][a-z0-9._-]{2,49}$/, { message: t.validation.usernamePattern }),
+    .trim()
+    .min(1, { message: t.validation.required })
+    .max(50, { message: t.validation.maxLength(50) }),
   full_name: z.string().min(1, { message: t.validation.required }).max(150),
   email: z
     .string()
