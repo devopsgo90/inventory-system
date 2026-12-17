@@ -1,6 +1,7 @@
 # Secrets and local config
 .env
 *.env.local
+backend/.admin-login.txt
 
 # Python
 __pycache__/
@@ -24,6 +25,11 @@ dist/
 .vscode/
 .DS_Store
 *.swp
+
+# E2E (Playwright)
+frontend/e2e/.e2e-creds.json
+frontend/test-results/
+frontend/playwright-report/
 
 # Local data / backups
 backups/

@@ -157,15 +157,15 @@ Milestones
 
 ## Phase 8 — Hardening and release
 
-- [ ] T-801 (L) Playwright end-to-end suite covering the flows in REQUIREMENTS.md section 9
-- [ ] T-802 (M) Security review against section 8: headers, cookie flags, rate limit, lockout, permission matrix, export sanitising
-- [ ] T-803 (S) Dependency audit (`pip-audit`, `npm audit`), pin image versions
-- [ ] T-804 (S) Container hardening check: non-root, read-only filesystem, dropped capabilities, no published DB port
-- [ ] T-805 (M) `scripts/backup.sh` and `scripts/restore.sh`; restore tested on a fresh volume (NFR-06)
-- [ ] T-806 (S) Performance check with the volume data set; add indexes where the query plans need them (NFR-02)
-- [ ] T-807 (M) Documentation: README (install, configure, run, upgrade), `docs/operations.md` (backup, restore, password recovery, troubleshooting), user guide
-- [ ] T-808 (S) Full run from a clean clone on Ubuntu 24; all suites green
-- [ ] T-809 (S) Update CHANGELOG.md, tag v1.0.0 (M4)
+- [x] T-801 (L) Playwright end-to-end suite covering the flows in REQUIREMENTS.md section 9
+- [x] T-802 (M) Security review against section 8: headers, cookie flags, rate limit, lockout, permission matrix, export sanitising
+- [x] T-803 (S) Dependency audit (`pip-audit`, `npm audit`), pin image versions
+- [x] T-804 (S) Container hardening check: non-root, read-only filesystem, dropped capabilities, no published DB port
+- [x] T-805 (M) `scripts/backup.sh` and `scripts/restore.sh`; restore tested on a fresh volume (NFR-06)
+- [x] T-806 (S) Performance check with the volume data set; add indexes where the query plans need them (NFR-02)
+- [x] T-807 (M) Documentation: README (install, configure, run, upgrade), `docs/operations.md` (backup, restore, password recovery, troubleshooting), user guide
+- [x] T-808 (S) Full run from a clean clone on Ubuntu 24; all suites green
+- [x] T-809 (S) Update CHANGELOG.md, tag v1.0.0 (M4)
 
 ---
 

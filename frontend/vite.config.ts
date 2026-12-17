@@ -30,5 +30,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // This WSL host mounts full antd pages (rc-table measure effects) in
+    // >5s when the 6 isolated workers contend for CPU, tripping the default
+    // timeout. 15s absorbs cold-worker load without hiding real hangs.
+    testTimeout: 15_000,
   },
 });

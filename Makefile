@@ -7,7 +7,7 @@ ALEMBIC = $(COMPOSE) run --rm migrate alembic
 .DEFAULT_GOAL := help
 .PHONY: help up down restart ps logs logs-backend logs-nginx logs-db \
         build pull test lint fmt typecheck migrate revision seed \
-        db-shell psql health dev-frontend clean-backup
+        db-shell psql health dev-frontend clean-backup backup
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-18s\033[0m %s\n",$$1,$$2}'
@@ -83,4 +83,7 @@ dev-frontend: ## Run the Vite dev server with hot reload (host)
 	cd frontend && npm run dev
 
 clean-backup: ## Remove local backup artifacts (does not touch the DB volume)
-	rm -f backups/*.dump
+	rm -f backups/*.dump backups/*.dump.sha256
+
+backup: ## Dump the database to backups/ (scripts/backup.sh)
+	scripts/backup.sh

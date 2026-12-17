@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # --- Stage 1: build the React app ---
-FROM node:22-alpine AS frontend-build
+FROM node:22.24.0-alpine AS frontend-build
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 # Registry on this host intermittently resets connections (ECONNRESET)
@@ -16,7 +16,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # --- Stage 2: nginx serving static files + API proxy ---
-FROM nginx:1.27-alpine
+FROM nginx:1.27.5-alpine
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/snippets/ /etc/nginx/snippets/
 RUN rm -f /etc/nginx/conf.d/default.conf

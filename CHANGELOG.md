@@ -5,6 +5,56 @@ All notable changes to this project are documented here
 
 ## Unreleased
 
+### 2026-12-17 — Phase 8: hardening & release (T-801..T-808)
+- Playwright E2E suite (`frontend/e2e/inventory.spec.ts`, T-801): 11 serial
+  tests over REQUIREMENTS §9 flows — login, category/item creation, stock-in,
+  stock-out with live availability, insufficient-stock race guard (form kept
+  open while the balance is drained via `POST /api/v1/transactions/stock-out`,
+  FR-TRX-04), void with mandatory reason, low-stock screen, xlsx export
+  download, viewer deep-link 403 + Users-menu absence, logout (FR-AUTH-05,
+  FR-PERM-02). Verified twice green: dev stack and the T-808 clean-tree run.
+  `bash e2e/setup-user.sh` bootstraps throwaway e2e-admin/e2e-viewer with
+  gitignored creds (`frontend/e2e/.e2e-creds.json`).
+- Security review vs §8 (`docs/security-review.md`, T-802): every control
+  checked against code and/or live — headers (CSP/nosniff/DENY/same-origin/
+  Permissions-Policy, server_tokens off), auth rate limit (6×401 then 503 on
+  a burst), rotation+reuse-revoke, lockout, deny-by-default route walk,
+  export sanitising, no XSS sinks, redacted logging; found+fixed nginx
+  rootfs/root issues (see T-804).
+- Dependency audit (T-803): `npm audit` 0 vulnerabilities; `pip-audit`
+  against the production container's installed set (51 packages) — no known
+  vulnerabilities; images pinned to exact patch versions (postgres
+  16.16-alpine, python 3.12.16-slim, node 22.24.0-alpine,
+  nginx 1.27.5-alpine).
+- Container hardening verified against the PRODUCTION render (`docker
+  compose -f docker-compose.yml config`) and live `docker inspect` (T-804):
+  nginx non-root 101:101, backend/nginx/migrate read-only rootfs,
+  `cap_drop: ALL`, `no-new-privileges`, tmpfs `/tmp`; only 127.0.0.1:8080
+  published; db confined to internal network (NFR-05).
+- Backup/restore (T-805, NFR-06): `scripts/backup.sh` (pg_dump -Fc, TOC
+  verification, sha256 sidecar); `scripts/restore.sh` defaults to a
+  throwaway-project fresh-volume restore with per-table row-count comparison
+  against the live stack, `--into-stack` behind explicit confirmation.
+  Tested live: 988 KB dump, restore OK, all six compared tables matched.
+- Performance on the volume data set (T-806, NFR-02): 5,071 items / 10,122
+  transactions / 41,953 lines / 13,305 stock levels — every read endpoint
+  p95 ≤ 226 ms (budget 500 ms); EXPLAIN shows transaction listing on
+  `ix_trx_date` (0.4 ms), item search 16 ms, low-stock aggregate 15 ms —
+  no additional indexes needed at this volume.
+- Documentation (T-807, FR-DOC-01): README rewritten (requirements, install,
+  `.env` reference, commands, upgrade, development, layout, security notes);
+  `docs/operations.md` (backup, restore + quarterly fresh-volume test, admin
+  password recovery, account unlock, logs/health/audit, cron example,
+  troubleshooting table, security posture); `docs/user-guide.md` (per-menu
+  walkthrough, role matrix, daily workflow, v1 non-goals).
+- Clean-tree release run (T-808): pristine content tree → full
+  `docker compose -f docker-compose.yml up -d --build` on a fresh volume
+  (migrate+seed bootstrap, health/ready at head, served bundle matches the
+  host build) → all suites green from the clone: backend 122/122, frontend
+  24/24 + lint + tsc + build, E2E 11/11.
+- Remaining for release close-out (T-809): commit, CHANGELOG, tag v1.0.0
+  (M4).
+
 ### 2026-12-16 — Phase 7: frontend feature screens (T-701..T-717)
 - Master data screens (T-701, T-702): Categories and Warehouses —
   DataTable + create/edit modal (RHF + Zod mirroring server patterns),

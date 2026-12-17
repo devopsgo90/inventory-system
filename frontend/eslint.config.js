@@ -23,7 +23,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.test.{ts,tsx}", "vite.config.ts"],
+    files: ["**/*.test.{ts,tsx}", "e2e/**/*.ts", "playwright.config.ts", "vite.config.ts"],
     languageOptions: { globals: globals.node },
   },
 );

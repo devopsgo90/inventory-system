@@ -111,5 +111,5 @@ import, host port.
   CPU-bound, under the 60 s nginx proxy_read_timeout).
 - Verified by tests: 122/122 green incl. xlsx reopen-and-verify, formula
   sanitising, row cap, permission AND-semantics; lint + mypy clean.
-- Next: Phase 8 (hardening & release) — Playwright E2E suite over the
-  now-complete UI, security/dependency review, backup scripts (M4).
+- Next: T-809 close-out — commit the phase, tag v1.0.0 (M4); then the
+  post-v1 backlog in TASKS.md.
